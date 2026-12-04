@@ -83,7 +83,7 @@ function drawOcean(time) {
     }
 }
 
-function drawIsland() {
+function drawIslandClassic() {
     const baseY = H() * HORIZON();
 
     // Rocky cliff / island shape on the left
@@ -144,6 +144,224 @@ function drawIsland() {
         ctx.lineWidth = 0.8;
         ctx.stroke();
     }
+}
+
+
+// ===== ISLAND v2: rocky cliffs, pines, keeper's cottage, foam =====
+const USE_CLASSIC_ISLAND = new URLSearchParams(location.search).get('island') === 'old';
+
+// Island profile: [fraction of width, height above the waterline in px]
+const ISLAND_PROFILE = (() => {
+    // Same hill shape as the original island (its curves sampled), with a chipped rock edge
+    const segs = [
+        [[0, 0], [0.05, 40], [0.12, 60]],
+        [[0.12, 60], [0.18, 80], [0.25, 50]],
+        [[0.25, 50], [0.32, 30], [0.38, 20]],
+        [[0.38, 20], [0.42, 15], [0.46, 18]],
+        [[0.46, 18], [0.52, 10], [0.56, 0]],
+    ];
+    const out = [];
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    segs.forEach(([p0, p1, p2], si) => {
+        const steps = 10;
+        for (let k = si ? 1 : 0; k <= steps; k++) {
+            const t = k / steps, u = 1 - t;
+            const x = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
+            let h = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
+            const flatZone = x >= 0.37 && x <= 0.47; // keep the lighthouse ledge smooth
+            if (!flatZone && x > 0.005 && x < 0.555) h += (rnd() - 0.5) * 4.5;
+            out.push([x, Math.max(0, h)]);
+        }
+    });
+    return out;
+})();
+
+function islandHeightAt(fx) {
+    const p = ISLAND_PROFILE;
+    if (fx <= 0) return p[0][1];
+    for (let i = 0; i < p.length - 1; i++) {
+        if (fx >= p[i][0] && fx <= p[i + 1][0]) {
+            const t = (fx - p[i][0]) / (p[i + 1][0] - p[i][0]);
+            return p[i][1] + (p[i + 1][1] - p[i][1]) * t;
+        }
+    }
+    return 0;
+}
+
+const smoke = [];
+function drawCottage(x, groundY, time) {
+    const w = 30, wallH = 17;
+    const top = groundY - wallH;
+    // Walls
+    ctx.fillStyle = '#0B111A';
+    ctx.fillRect(x - w / 2, top, w, wallH + 2);
+    // Roof
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2 - 4, top + 1);
+    ctx.lineTo(x - 2, top - 13);
+    ctx.lineTo(x + w / 2 + 4, top + 1);
+    ctx.closePath();
+    ctx.fillStyle = '#080D14';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(70, 90, 115, 0.25)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    // Chimney
+    const cx = x + 7, cTop = top - 15;
+    ctx.fillStyle = '#080D14';
+    ctx.fillRect(cx, cTop, 4, 12);
+    // Warm window with a soft glow that flickers very slightly
+    const flick = 0.85 + Math.sin(time * 3.1) * 0.05 + Math.sin(time * 7.3) * 0.03;
+    const wx = x - 7, wy = top + 5;
+    const g = ctx.createRadialGradient(wx + 3, wy + 3, 0, wx + 3, wy + 3, 18);
+    g.addColorStop(0, `rgba(232, 200, 112, ${0.28 * flick})`);
+    g.addColorStop(1, 'rgba(232, 200, 112, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(wx + 3, wy + 3, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(240, 205, 120, ${flick})`;
+    ctx.fillRect(wx, wy, 6, 6);
+    ctx.fillStyle = '#0B111A';
+    ctx.fillRect(wx + 2.6, wy, 0.8, 6);
+    ctx.fillRect(wx, wy + 2.6, 6, 0.8);
+    // Door
+    ctx.fillStyle = '#060A10';
+    ctx.fillRect(x + 4, top + 7, 5, wallH - 7);
+    // Chimney smoke: soft puffs drifting up and away from the sea
+    if (Math.random() < 0.06) smoke.push({ x: cx + 2, y: cTop, r: 2, a: 0.16 });
+    for (let i = smoke.length - 1; i >= 0; i--) {
+        const p = smoke[i];
+        p.y -= 0.25; p.x -= 0.12; p.r += 0.05; p.a -= 0.0012;
+        if (p.a <= 0) { smoke.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(150, 162, 180, ${p.a})`;
+        ctx.fill();
+    }
+}
+
+function drawFoam(baseY, time) {
+    const endX = W() * 0.56;
+    // Soft lapping foam along the shoreline: a gentle band that swells and fades
+    for (let i = 0; i < 3; i++) {
+        const phase = time * 0.7 + i * 2.1;
+        const alpha = (Math.sin(phase) + 1) / 2 * 0.16 + 0.03;
+        const y = baseY + 1.5 + i * 1.6 + Math.sin(phase) * 0.8;
+        const g = ctx.createLinearGradient(0, 0, endX, 0);
+        g.addColorStop(0, `rgba(205, 218, 235, ${alpha * 0.6})`);
+        g.addColorStop(0.5, `rgba(205, 218, 235, ${alpha})`);
+        g.addColorStop(0.97, `rgba(205, 218, 235, ${alpha})`);
+        g.addColorStop(1, 'rgba(205, 218, 235, 0)');
+        ctx.beginPath();
+        for (let x = 0; x <= endX; x += 6) {
+            const yy = y + Math.sin(x * 0.03 + phase * 1.3) * 0.7;
+            if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        }
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1 - i * 0.25;
+        ctx.stroke();
+    }
+    // A couple of low rocks off the tip, with soft foam washing over them
+    const rocks = [[0.572, 8, 5], [0.586, 4, 3]];
+    for (const [fx, rw, rh] of rocks) {
+        const rx = W() * fx;
+        ctx.beginPath();
+        ctx.moveTo(rx - rw, baseY + 1);
+        ctx.lineTo(rx - rw * 0.35, baseY - rh);
+        ctx.lineTo(rx + rw * 0.45, baseY - rh * 0.65);
+        ctx.lineTo(rx + rw, baseY + 1);
+        ctx.closePath();
+        ctx.fillStyle = '#0A0F16';
+        ctx.fill();
+        const surge = Math.max(0, Math.sin(time * 1.1 + fx * 40)) ** 2;
+        const fg = ctx.createRadialGradient(rx, baseY + 1, 0, rx, baseY + 1, rw + 8);
+        fg.addColorStop(0, `rgba(215, 226, 240, ${0.05 + surge * 0.18})`);
+        fg.addColorStop(1, 'rgba(215, 226, 240, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.ellipse(rx, baseY + 1.5, rw + 8, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function drawIsland() {
+    if (USE_CLASSIC_ISLAND) return drawIslandClassic();
+    const time = performance.now() * 0.001;
+    const baseY = H() * HORIZON();
+    const gy = (fx) => baseY - islandHeightAt(fx);
+
+    // Main rock body
+    ctx.beginPath();
+    ctx.moveTo(0, baseY + 2);
+    for (const [fx, h] of ISLAND_PROFILE) ctx.lineTo(fx * W(), baseY - h);
+    ctx.lineTo(W() * 0.56, baseY + 2);
+    ctx.closePath();
+    const rockGrad = ctx.createLinearGradient(0, baseY - 95, 0, baseY);
+    rockGrad.addColorStop(0, '#0F151D');
+    rockGrad.addColorStop(1, '#0A0E14');
+    ctx.fillStyle = rockGrad;
+    ctx.fill();
+
+    // Ridge highlight along the top edge
+    ctx.beginPath();
+    ISLAND_PROFILE.forEach(([fx, h], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, fx * W(), baseY - h));
+    ctx.strokeStyle = 'rgba(70, 88, 108, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Cliff facets: a few darker angled strata near the waterline
+    const strata = [[0.03, 0.12, 10], [0.16, 0.26, 14], [0.29, 0.36, 8], [0.47, 0.54, 5]];
+    for (const [a, b, d] of strata) {
+        ctx.beginPath();
+        ctx.moveTo(W() * a, baseY - d * 0.4);
+        ctx.lineTo(W() * (a + (b - a) * 0.5), baseY - d);
+        ctx.lineTo(W() * b, baseY - d * 0.3);
+        ctx.strokeStyle = 'rgba(40, 52, 66, 0.5)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+    }
+
+    // Original trees, in their original spots
+    const trees = [[0.08, 55, 11], [0.14, 70, 13], [0.20, 65, 10], [0.10, 48, 9]];
+    for (const [fx, up, r] of trees) {
+        const tx = W() * fx, ty = baseY - up;
+        // Trunk
+        ctx.beginPath();
+        ctx.moveTo(tx - 2.5, ty + r * 0.3);
+        ctx.lineTo(tx - 2, ty + 22);
+        ctx.lineTo(tx + 2, ty + 22);
+        ctx.lineTo(tx + 2.5, ty + r * 0.3);
+        ctx.closePath();
+        ctx.fillStyle = '#060A10';
+        ctx.fill();
+        // Foliage: layered circles for a fuller canopy
+        ctx.beginPath();
+        ctx.arc(tx - r * 0.35, ty, r * 0.75, 0, Math.PI * 2);
+        ctx.fillStyle = '#0A1018';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(tx + r * 0.35, ty, r * 0.75, 0, Math.PI * 2);
+        ctx.fillStyle = '#0A1018';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(tx, ty - r * 0.45, r * 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#080E16';
+        ctx.fill();
+        // Subtle edge highlight
+        ctx.beginPath();
+        ctx.arc(tx, ty - r * 0.2, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(50, 70, 90, 0.25)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+    }
+
+    // Keeper's cottage on the ledge beside the lighthouse
+    const cx = isNarrow() ? 0.3 : 0.375;
+    drawCottage(W() * cx, gy(cx) + 1, time);
+
+    drawFoam(baseY, time);
 }
 
 function drawLighthouse() {
