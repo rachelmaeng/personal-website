@@ -424,18 +424,6 @@ function drawBoat(time) {
     ctx.fillStyle = sail(0.8);
     ctx.fill();
 
-    // Masthead light, like real boats show at night
-    const mh = ctx.createRadialGradient(0, -s * 1.07, 0, 0, -s * 1.07, 7);
-    mh.addColorStop(0, 'rgba(255, 244, 214, 0.45)');
-    mh.addColorStop(1, 'rgba(255, 244, 214, 0)');
-    ctx.fillStyle = mh;
-    ctx.beginPath();
-    ctx.arc(0, -s * 1.07, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, -s * 1.07, 1.6, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 246, 222, 0.95)';
-    ctx.fill();
     ctx.restore();
 
 }
