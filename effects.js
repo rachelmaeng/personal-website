@@ -39,7 +39,7 @@ function drawStars(time) {
         s.twinkle += s.speed;
         const raw = Math.sin(s.twinkle);
         const twinkle = raw * 0.5 + 0.5; // 0 to 1
-        const alpha = s.brightness * (0.08 + 0.92 * twinkle * twinkle);
+        const alpha = s.brightness * (0.08 + 0.92 * twinkle * twinkle) * getSkyPalette().stars;
         ctx.beginPath();
         ctx.arc(s.x * W(), s.y * H(), s.size, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(230, 235, 250, ${alpha})`;
@@ -59,7 +59,7 @@ function drawOcean(time) {
     const baseY = H() * 0.72;
 
     // Ocean fill
-    ctx.fillStyle = '#121A24';
+    ctx.fillStyle = getSkyPalette().ocean;
     ctx.fillRect(0, baseY, W(), H() - baseY);
 
     // Wave lines
@@ -348,13 +348,20 @@ function animate() {
 
     // Dark sky gradient
     const skyGrad = ctx.createLinearGradient(0, 0, 0, H() * 0.72);
-    skyGrad.addColorStop(0, '#0C1320');
-    skyGrad.addColorStop(0.5, '#101828');
-    skyGrad.addColorStop(1, '#141E30');
+    const pal = getSkyPalette();
+    // In daylight the dark-blue tagline words disappear into the sky: lighten them
+    const hl = pal.stars < 0.3 ? '#C9D6E8' : '';
+    if (document.documentElement.style.getPropertyValue('--highlight') !== hl) {
+        document.documentElement.style.setProperty('--highlight', hl);
+    }
+    skyGrad.addColorStop(0, pal.sky[0]);
+    skyGrad.addColorStop(0.5, pal.sky[1]);
+    skyGrad.addColorStop(1, pal.sky[2]);
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W(), H() * 0.72);
 
     drawStars(time);
+    drawShootingStars(ctx, W(), H() * 0.62, pal.stars);
     drawMoon();
     drawOcean(time);
     drawIsland();

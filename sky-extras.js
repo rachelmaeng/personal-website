@@ -1,0 +1,181 @@
+// Shared sky extras: shooting stars (all pages) and time-of-day sky (homepage).
+
+// ===== TIME-OF-DAY SKY =====
+// Keyframes by Austin hour: sky top / middle / horizon, how visible the stars are, ocean color.
+const SKY_KEYS = [
+    { h: 0,    sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
+    { h: 4.5,  sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
+    { h: 5.75, sky: ['#111830', '#1E2244', '#3E3050'], stars: 0.75, ocean: '#141B28' },
+    { h: 6.75, sky: ['#1C2848', '#4A3C62', '#C8876C'], stars: 0.25, ocean: '#1E2332' },
+    { h: 8,    sky: ['#1E3558', '#365680', '#7E98B2'], stars: 0.05, ocean: '#223244' },
+    { h: 12,   sky: ['#203C64', '#3A5C88', '#7C98B4'], stars: 0.0,  ocean: '#24364A' },
+    { h: 16.5, sky: ['#1F385E', '#3A5880', '#9AA6B4'], stars: 0.0,  ocean: '#233448' },
+    { h: 18,   sky: ['#232A50', '#6A4468', '#D88C64'], stars: 0.15, ocean: '#26283A' },
+    { h: 19.25,sky: ['#141B34', '#2C2A4E', '#5A3A56'], stars: 0.6,  ocean: '#161C2A' },
+    { h: 20.5, sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
+    { h: 24,   sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
+];
+
+function austinHour() {
+    // ?hour=19 in the URL previews any time of day
+    const forced = new URLSearchParams(location.search).get('hour');
+    if (forced !== null && !isNaN(parseFloat(forced))) return parseFloat(forced) % 24;
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+    }).formatToParts(new Date());
+    const get = (t) => parseInt(parts.find(p => p.type === t).value, 10);
+    return get('hour') + get('minute') / 60;
+}
+
+function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixHex(a, b, t) {
+    const A = hexToRgb(a), B = hexToRgb(b);
+    return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
+}
+
+let skyCache = { at: 0, value: null };
+function getSkyPalette() {
+    const now = performance.now();
+    if (skyCache.value && now - skyCache.at < 30000) return skyCache.value;
+    const h = austinHour();
+    let i = 0;
+    while (i < SKY_KEYS.length - 2 && SKY_KEYS[i + 1].h <= h) i++;
+    const a = SKY_KEYS[i], b = SKY_KEYS[i + 1];
+    const t = (h - a.h) / (b.h - a.h);
+    const ease = t * t * (3 - 2 * t);
+    skyCache = {
+        at: now,
+        value: {
+            sky: a.sky.map((c, k) => mixHex(c, b.sky[k], ease)),
+            stars: a.stars + (b.stars - a.stars) * ease,
+            ocean: mixHex(a.ocean, b.ocean, ease),
+        },
+    };
+    return skyCache.value;
+}
+
+// ===== SHOOTING STARS =====
+// Things a clicked shooting star can surface.
+const WISHES = [
+    { label: 'What English Can\'t Say', kind: 'writing', url: 'writing.html' },
+    { label: 'The Extinction of the Preteen', kind: 'writing', url: 'writing.html' },
+    { label: 'Get Back in the Kitchen (But Not That Kitchen)', kind: 'writing', url: 'writing.html' },
+    { label: 'Inglourious Basterds', kind: 'a favorite film', url: 'https://www.imdb.com/title/tt0361748/' },
+    { label: 'The Boy and the Heron', kind: 'a favorite film', url: 'https://www.imdb.com/title/tt6587046/' },
+    { label: 'Gladiator', kind: 'recently watched', url: 'https://www.imdb.com/title/tt0172495/' },
+    { label: 'Knockin\' on Heaven\'s Door', kind: 'on repeat', url: 'https://open.spotify.com/track/4JiEyzf0Md7KEFFGWDDdCr' },
+    { label: 'Layla', kind: 'on repeat', url: 'https://open.spotify.com/track/2kkvB3RNRzwjFdGhaUA0tz' },
+    { label: 'Under Pressure', kind: 'on repeat', url: 'https://open.spotify.com/track/2fuCquhmrzHpu5xcA1ci9x' },
+    { label: 'GirlHud', kind: 'something I built', url: 'building.html' },
+];
+
+const shootingStars = [];
+let nextShootAt = performance.now() + 3000 + Math.random() * 5000;
+let shootMouse = { x: -1000, y: -1000 };
+document.addEventListener('mousemove', (e) => { shootMouse.x = e.clientX; shootMouse.y = e.clientY; });
+
+function spawnShootingStar(w, maxY) {
+    const fromLeft = Math.random() < 0.5;
+    const angle = (fromLeft ? 0.35 : Math.PI - 0.35) + (Math.random() - 0.5) * 0.25;
+    shootingStars.push({
+        x: fromLeft ? w * (0.05 + Math.random() * 0.45) : w * (0.5 + Math.random() * 0.45),
+        y: maxY * (0.05 + Math.random() * 0.3),
+        vx: Math.cos(angle),
+        vy: Math.sin(angle),
+        speed: 6 + Math.random() * 3,
+        life: 0,
+        maxLife: 70 + Math.random() * 30,
+    });
+}
+
+// Call once per frame. maxY: how far down the sky goes (stars stop at the horizon).
+// visibility: 0..1, so daytime skies get fewer, fainter shooting stars.
+function drawShootingStars(ctx, w, maxY, visibility = 1) {
+    const now = performance.now();
+    if (now > nextShootAt) {
+        if (visibility > 0.2) spawnShootingStar(w, maxY);
+        nextShootAt = now + 6000 + Math.random() * 9000;
+    }
+    let hovering = false;
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.life++;
+        s.x += s.vx * s.speed;
+        s.y += s.vy * s.speed;
+        const p = s.life / s.maxLife;
+        const alpha = Math.sin(Math.min(p, 1) * Math.PI) * visibility;
+        const tail = 140;
+        const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * tail, s.y - s.vy * tail);
+        grad.addColorStop(0, `rgba(255, 245, 220, ${alpha})`);
+        grad.addColorStop(1, 'rgba(255, 245, 220, 0)');
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.vx * tail, s.y - s.vy * tail);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 250, 235, ${alpha})`;
+        ctx.fill();
+        if (Math.hypot(shootMouse.x - s.x, shootMouse.y - s.y) < 60) hovering = true;
+        if (s.life > s.maxLife) shootingStars.splice(i, 1);
+    }
+    document.body.classList.toggle('can-wish', hovering);
+}
+
+function showWish(x, y) {
+    const wish = WISHES[Math.floor(Math.random() * WISHES.length)];
+    let card = document.getElementById('wish-card');
+    if (!card) {
+        card = document.createElement('a');
+        card.id = 'wish-card';
+        document.body.appendChild(card);
+    }
+    card.href = wish.url;
+    if (wish.url.startsWith('http')) card.target = '_blank'; else card.removeAttribute('target');
+    card.innerHTML = `<span class="wish-kind">✦ you caught a star: ${wish.kind}</span><span class="wish-label">${wish.label}</span>`;
+    card.style.left = Math.min(Math.max(x, 140), window.innerWidth - 140) + 'px';
+    card.style.top = Math.max(y, 80) + 'px';
+    card.classList.remove('show');
+    void card.offsetWidth;
+    card.classList.add('show');
+    clearTimeout(showWish.t);
+    showWish.t = setTimeout(() => card.classList.remove('show'), 5000);
+}
+
+document.addEventListener('click', (e) => {
+    if (e.target.closest('a, button, input, .social-icon')) return;
+    for (const s of shootingStars) {
+        if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 60) {
+            s.life = s.maxLife; // it's caught
+            showWish(e.clientX, e.clientY);
+            return;
+        }
+    }
+});
+
+(function injectWishStyles() {
+    const css = `
+    body.can-wish, body.can-wish * { cursor: pointer !important; }
+    #wish-card {
+        position: fixed; z-index: 50; transform: translate(-50%, -120%);
+        display: flex; flex-direction: column; gap: 0.15rem; text-align: center;
+        padding: 0.7rem 1.1rem; border-radius: 10px; text-decoration: none;
+        background: rgba(16, 24, 40, 0.85); border: 1px solid rgba(232, 200, 112, 0.35);
+        backdrop-filter: blur(6px); box-shadow: 0 8px 30px rgba(232, 200, 112, 0.15);
+        opacity: 0; pointer-events: none; transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    #wish-card.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -140%); }
+    #wish-card .wish-kind { font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.04em; color: #E8C870; }
+    #wish-card .wish-label { font-family: 'Crimson Text', Georgia, serif; font-size: 1.05rem; color: #D4D8DC; }
+    #wish-card:hover .wish-label { color: #fff; }
+    `;
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+})();

@@ -54,6 +54,8 @@ function animate() {
     }
 
 
+    if (typeof drawShootingStars === 'function') drawShootingStars(ctx, canvas.width, canvas.height * 0.6);
+
     requestAnimationFrame(animate);
 }
 
