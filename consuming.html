@@ -123,6 +123,7 @@
             position: relative;
             width: 200px;
             height: 300px;
+            flex-shrink: 0;
             transform-style: preserve-3d;
             transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -206,12 +207,10 @@
             z-index: 10;
             position: relative;
         }
-        .carousel-nav.nav-right-film {
-            margin-left: 12rem;
-        }
-        .carousel-nav.nav-right-music {
-            margin-left: 10rem;
-        }
+        .carousel-nav.nav-left-film { margin-right: 12rem; }
+        .carousel-nav.nav-right-film { margin-left: 12rem; }
+        .carousel-nav.nav-left-music { margin-right: 10rem; }
+        .carousel-nav.nav-right-music { margin-left: 10rem; }
         .carousel-nav:hover {
             background: rgba(200, 146, 42, 0.18);
             border-color: var(--accent);
@@ -416,6 +415,11 @@
             .carousel-card[data-position="2"] {
                 display: none;
             }
+
+            .carousel-nav.nav-left-film,
+            .carousel-nav.nav-left-music { margin-right: 4.5rem; }
+            .carousel-nav.nav-right-film,
+            .carousel-nav.nav-right-music { margin-left: 4.5rem; }
         }
     </style>
 </head>
@@ -449,7 +453,7 @@
             <div class="sub-content active" id="favorites-content">
                 <div class="carousel-container">
                     <div class="carousel-wrapper">
-                        <button class="carousel-nav" onclick="moveFavCarousel(-1)">←</button>
+                        <button class="carousel-nav nav-left-film" onclick="moveFavCarousel(-1)">←</button>
                         <div class="carousel" id="favCarousel">
                             <div class="carousel-card" data-position="0" data-index="0" data-title="Inglourious Basterds" data-info="Quentin Tarantino, 2009" data-url="https://www.imdb.com/title/tt0361748/">
                                 <img src="https://image.tmdb.org/t/p/w500/7sfbEnaARXDDhKm0CZ7D7uc2sbo.jpg" alt="Inglourious Basterds">
@@ -481,7 +485,7 @@
             <div class="sub-content" id="recent-content">
                 <div class="carousel-container">
                     <div class="carousel-wrapper">
-                        <button class="carousel-nav" onclick="moveRecentCarousel(-1)">←</button>
+                        <button class="carousel-nav nav-left-film" onclick="moveRecentCarousel(-1)">←</button>
                         <div class="carousel" id="recentCarousel">
                             <div class="carousel-card" data-position="0" data-index="0" data-title="Taxi Driver" data-info="Martin Scorsese, 1976" data-url="https://www.imdb.com/title/tt0075314/">
                                 <img src="https://image.tmdb.org/t/p/w500/ekstpH614fwDX8DUln1a2Opz0N8.jpg" alt="Taxi Driver">
@@ -515,7 +519,7 @@
         <div class="tab-content" id="music-tab">
             <div class="carousel-container music-carousel">
                 <div class="carousel-wrapper">
-                    <button class="carousel-nav" onclick="moveMusicCarousel(-1)">←</button>
+                    <button class="carousel-nav nav-left-music" onclick="moveMusicCarousel(-1)">←</button>
                     <div class="carousel" id="musicCarousel">
                         <div class="carousel-card" data-position="0" data-index="0" data-title="Knockin' on Heaven's Door" data-info="Guns N' Roses" data-url="https://open.spotify.com/track/4JiEyzf0Md7KEFFGWDDdCr">
                             <div class="vinyl-inner">
@@ -647,6 +651,10 @@
             function update() {
                 cards.forEach((card, index) => {
                     let position = index - currentIndex;
+                    // wrap around so there are cards on both sides of the active one
+                    const n = cards.length;
+                    if (position > n / 2) position -= n;
+                    else if (position < -n / 2) position += n;
                     if (position < -2) position = 'hidden';
                     else if (position > 2) position = 'hidden';
                     card.dataset.position = position;
