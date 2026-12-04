@@ -52,8 +52,8 @@
 
         <section class="content-section">
             <div style="max-width: 650px;">
-                <p class="drop-cap" style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; color: var(--medium-gray);">
-                    Hi, my name is Rachel H Maeng (yes, my middle name is really just H, haha) and I'm <span id="age"></span> years old. I'm a recent graduate from UT Austin with a degree in History.
+                <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; color: var(--medium-gray);">
+                    Hi, my name is Rachel H Maeng (yes, my middle name is really just H, haha). I'm a recent graduate from UT Austin with a degree in History.
                 </p>
 
                 <p style="font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem; color: var(--medium-gray);">
@@ -78,23 +78,12 @@
     <footer class="site-footer">
         <div class="footer-content">
             <p>Austin, Texas</p>
-            <p>© 2025</p>
+            <p>© <script>document.write(new Date().getFullYear())</script></p>
         </div>
     </footer>
 
     <script src="stars.js"></script>
     <script>
-        const BIRTH = new Date(2003, 6, 24);
-        const DECIMALS = 8;
-        const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
-        const ageEl = document.getElementById("age");
-        function tick() {
-            const years = (Date.now() - BIRTH.getTime()) / MS_PER_YEAR;
-            ageEl.textContent = years.toFixed(DECIMALS);
-            requestAnimationFrame(tick);
-        }
-        tick();
-
         function copyEmail(event) {
             const email = 'rachelmaeng03@gmail.com';
             navigator.clipboard.writeText(email).then(() => {
