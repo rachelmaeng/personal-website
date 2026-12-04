@@ -958,3 +958,6 @@ body {
     border-color: rgba(232, 200, 112, 0.45);
     box-shadow: 0 14px 40px rgba(232, 200, 112, 0.12);
 }
+
+/* No box around links after clicking; keep it for keyboard users */
+.list-item-link:focus:not(:focus-visible) { outline: none; }
