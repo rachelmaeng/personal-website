@@ -347,6 +347,92 @@ function drawMoon() {
     ctx.restore();
 }
 
+// ===== LITTLE BOAT (drifts on the water, lights up in the beam) =====
+const boat = { t: 0.15, dir: 1, x: 0, y: 0 };
+const BOAT_MIN = 0.06, BOAT_MAX = 0.6;
+let lastBoatT = performance.now();
+function boatSize() { return isNarrow() ? 34 : 52; }
+
+function drawBoat(time) {
+    const now = performance.now();
+    const dt = Math.min(now - lastBoatT, 100) / 1000;
+    lastBoatT = now;
+    boat.t += boat.dir * dt * 0.0055;
+    if (boat.t > BOAT_MAX) { boat.t = BOAT_MAX; boat.dir = -1; }
+    if (boat.t < BOAT_MIN) { boat.t = BOAT_MIN; boat.dir = 1; }
+    const baseY = H() * HORIZON();
+    const s = boatSize();
+    const x = boat.t * W();
+    const bob = Math.sin(time * 1.3) * 1.6;
+    const y = baseY + 26 + bob;
+    const tilt = Math.sin(time * 0.9) * 0.035;
+    boat.x = x; boat.y = y - s * 0.5;
+
+    // Is the beam on the boat?
+    const topY = lhTopY() + 14;
+    const beamAngle = Math.atan2(mouse.y - topY, mouse.x - lhX());
+    const boatAngle = Math.atan2(y - s * 0.5 - topY, x - lhX());
+    let diff = Math.abs(beamAngle - boatAngle);
+    if (diff > Math.PI) diff = Math.PI * 2 - diff;
+    const lit = Math.max(0, 1 - diff / 0.2);
+    const glow = lit;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(boat.dir, 1);
+
+    // Reflection
+    ctx.fillStyle = 'rgba(232, 200, 112, ' + (0.05 + glow * 0.12) + ')';
+    ctx.fillRect(-s * 0.45, 3, s * 0.9, 1.2);
+
+    // Hull
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.55, -s * 0.12);
+    ctx.lineTo(s * 0.6, -s * 0.12);
+    ctx.lineTo(s * 0.4, 0);
+    ctx.lineTo(-s * 0.42, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#0A0F16';
+    ctx.fill();
+
+    // Mast
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.12);
+    ctx.lineTo(0, -s * 1.05);
+    ctx.strokeStyle = '#0E141C';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Sails: dark silhouettes that warm up in the beam or on hover
+    const sail = (a) => {
+        const r = Math.round(26 + 190 * glow), g = Math.round(34 + 160 * glow), b = Math.round(48 + 80 * glow);
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+    };
+    ctx.beginPath();
+    ctx.moveTo(1.5, -s * 1.0);
+    ctx.lineTo(s * 0.5, -s * 0.2);
+    ctx.lineTo(1.5, -s * 0.2);
+    ctx.closePath();
+    ctx.fillStyle = sail(0.95);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-1.5, -s * 0.85);
+    ctx.lineTo(-s * 0.34, -s * 0.2);
+    ctx.lineTo(-1.5, -s * 0.2);
+    ctx.closePath();
+    ctx.fillStyle = sail(0.8);
+    ctx.fill();
+
+    // Tiny cabin lantern
+    ctx.beginPath();
+    ctx.arc(-s * 0.2, -s * 0.17, 1.4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(232, 200, 112, 0.9)';
+    ctx.fill();
+    ctx.restore();
+
+}
+
 // ===== MAIN ANIMATION =====
 function animate() {
     const time = performance.now() * 0.001;
@@ -372,6 +458,7 @@ function animate() {
     drawOcean(time);
     drawIsland();
     drawLighthouse();
+    drawBoat(time);
     drawBeam(time);
 
     // Position moon clickable hitbox
