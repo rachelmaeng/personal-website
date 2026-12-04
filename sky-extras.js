@@ -5,16 +5,24 @@
 const SKY_KEYS = [
     { h: 0,    sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
     { h: 4.5,  sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
-    { h: 5.75, sky: ['#111830', '#1E2244', '#3E3050'], stars: 0.75, ocean: '#141B28' },
-    { h: 6.75, sky: ['#1C2848', '#4A3C62', '#C8876C'], stars: 0.25, ocean: '#1E2332' },
-    { h: 8,    sky: ['#1E3558', '#365680', '#7E98B2'], stars: 0.05, ocean: '#223244' },
-    { h: 12,   sky: ['#203C64', '#3A5C88', '#7C98B4'], stars: 0.0,  ocean: '#24364A' },
-    { h: 16.5, sky: ['#1F385E', '#3A5880', '#9AA6B4'], stars: 0.0,  ocean: '#233448' },
-    { h: 18,   sky: ['#232A50', '#6A4468', '#D88C64'], stars: 0.15, ocean: '#26283A' },
-    { h: 19.25,sky: ['#141B34', '#2C2A4E', '#5A3A56'], stars: 0.6,  ocean: '#161C2A' },
+    { h: 5.75, sky: ['#111830', '#1E2244', '#3E3050'], stars: 0.8,  ocean: '#141B28' },
+    { h: 6.75, sky: ['#1A2546', '#45395E', '#B97E6A'], stars: 0.5,  ocean: '#1C2232' },
+    { h: 8,    sky: ['#14284A', '#22406A', '#4A6890'], stars: 0.4,  ocean: '#18283A' },
+    { h: 12,   sky: ['#132748', '#213E68', '#46658C'], stars: 0.35, ocean: '#17273A' },
+    { h: 16.5, sky: ['#142646', '#243E66', '#5A6A88'], stars: 0.35, ocean: '#182739' },
+    { h: 18,   sky: ['#202A4E', '#5E3F64', '#C98462'], stars: 0.4,  ocean: '#23263A' },
+    { h: 19.25,sky: ['#141B34', '#2C2A4E', '#5A3A56'], stars: 0.7,  ocean: '#161C2A' },
     { h: 20.5, sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
     { h: 24,   sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
 ];
+
+// How much "daytime" there is, 0 at night to 1 at midday: drives clouds and water glints
+function daynessFor(h) {
+    if (h < 6 || h > 19.5) return 0;
+    if (h < 8.5) return (h - 6) / 2.5;
+    if (h > 17) return (19.5 - h) / 2.5;
+    return 1;
+}
 
 function austinHour() {
     // ?hour=19 in the URL previews any time of day
@@ -52,9 +60,55 @@ function getSkyPalette() {
             sky: a.sky.map((c, k) => mixHex(c, b.sky[k], ease)),
             stars: a.stars + (b.stars - a.stars) * ease,
             ocean: mixHex(a.ocean, b.ocean, ease),
+            day: daynessFor(h),
         },
     };
     return skyCache.value;
+}
+
+// ===== CLOUDS AND WATER GLINTS (daytime life) =====
+const clouds = Array.from({ length: 6 }, (_, i) => ({
+    x: Math.random(),
+    y: 0.1 + Math.random() * 0.6,
+    scale: 0.6 + Math.random() * 0.9,
+    speed: 0.000006 + Math.random() * 0.000008,
+    puffs: Array.from({ length: 7 }, () => ({ dx: (Math.random() - 0.5) * 3.2, dy: (Math.random() - 0.5) * 0.18, r: 0.55 + Math.random() * 0.5 })),
+}));
+let lastCloudT = performance.now();
+
+function drawClouds(ctx, w, horizonY, dayness, time) {
+    if (!dayness) return;
+    const now = performance.now();
+    const dt = now - lastCloudT;
+    lastCloudT = now;
+    for (const c of clouds) {
+        c.x += c.speed * dt;
+        if (c.x > 1.25) { c.x = -0.25; c.y = 0.12 + Math.random() * 0.55; }
+        const cx = c.x * w, cy = c.y * horizonY;
+        const base = 60 * c.scale;
+        for (const p of c.puffs) {
+            const px = cx + p.dx * base, py = cy + p.dy * base, r = base * p.r;
+            const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+            g.addColorStop(0, `rgba(200, 212, 232, ${0.055 * dayness})`);
+            g.addColorStop(1, 'rgba(200, 212, 232, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.ellipse(px, py, r * 2.6, r * 0.38, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+}
+
+const glints = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), phase: Math.random() * Math.PI * 2, speed: 1 + Math.random() * 2 }));
+function drawWaterGlints(ctx, w, baseY, h, dayness, time) {
+    if (!dayness) return;
+    for (const g of glints) {
+        const a = Math.max(0, Math.sin(time * g.speed + g.phase)) ** 6 * 0.55 * dayness;
+        if (a < 0.02) continue;
+        const gx = g.x * w, gy = baseY + 6 + g.y * (h - baseY - 10);
+        ctx.fillStyle = `rgba(230, 236, 248, ${a})`;
+        ctx.fillRect(gx - 3, gy, 6, 1);
+    }
 }
 
 // ===== SHOOTING STARS =====

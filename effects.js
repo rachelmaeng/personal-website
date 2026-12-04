@@ -17,8 +17,11 @@ const H = () => canvas.height;
 
 // Lighthouse position — center, sitting on ground
 const lhX = () => W() * 0.42;
-const lhBaseY = () => H() * 0.72;
-const lhTopY = () => H() * 0.22;
+// On phones the horizon sits higher so the text has open water to sit on
+const isNarrow = () => W() < 768;
+const HORIZON = () => (isNarrow() ? 0.56 : 0.72);
+const lhBaseY = () => H() * HORIZON();
+const lhTopY = () => H() * (isNarrow() ? 0.17 : 0.22);
 const lhWidth = 28;
 
 // Stars
@@ -26,7 +29,7 @@ const stars = [];
 for (let i = 0; i < 200; i++) {
     stars.push({
         x: Math.random(),
-        y: Math.random() * 0.55,
+        y: Math.random() * 0.52,
         size: 0.3 + Math.random() * 1.8,
         twinkle: Math.random() * Math.PI * 2,
         speed: 0.015 + Math.random() * 0.04,
@@ -56,11 +59,13 @@ function drawStars(time) {
 }
 
 function drawOcean(time) {
-    const baseY = H() * 0.72;
+    const baseY = H() * HORIZON();
 
     // Ocean fill
     ctx.fillStyle = getSkyPalette().ocean;
     ctx.fillRect(0, baseY, W(), H() - baseY);
+
+    drawWaterGlints(ctx, W(), baseY, H(), getSkyPalette().day, time);
 
     // Wave lines
     for (let row = 0; row < 8; row++) {
@@ -79,7 +84,7 @@ function drawOcean(time) {
 }
 
 function drawIsland() {
-    const baseY = H() * 0.72;
+    const baseY = H() * HORIZON();
 
     // Rocky cliff / island shape on the left
     ctx.beginPath();
@@ -347,10 +352,10 @@ function animate() {
     const time = performance.now() * 0.001;
 
     // Dark sky gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, H() * 0.72);
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, H() * HORIZON());
     const pal = getSkyPalette();
     // In daylight the dark-blue tagline words disappear into the sky: lighten them
-    const hl = pal.stars < 0.3 ? '#C9D6E8' : '';
+    const hl = pal.day > 0.5 ? '#C9D6E8' : '';
     if (document.documentElement.style.getPropertyValue('--highlight') !== hl) {
         document.documentElement.style.setProperty('--highlight', hl);
     }
@@ -358,10 +363,11 @@ function animate() {
     skyGrad.addColorStop(0.5, pal.sky[1]);
     skyGrad.addColorStop(1, pal.sky[2]);
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W(), H() * 0.72);
+    ctx.fillRect(0, 0, W(), H() * HORIZON());
 
     drawStars(time);
-    drawShootingStars(ctx, W(), H() * 0.62, pal.stars);
+    drawShootingStars(ctx, W(), H() * (HORIZON() - 0.1), pal.stars);
+    drawClouds(ctx, W(), H() * HORIZON(), pal.day, time);
     drawMoon();
     drawOcean(time);
     drawIsland();

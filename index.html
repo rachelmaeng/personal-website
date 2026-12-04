@@ -167,10 +167,17 @@
         /* Responsive */
         @media (max-width: 768px) {
             .home-content {
-                padding: 5rem 2rem 4rem 2rem;
+                left: 0;
+                right: 0;
+                bottom: 1.5rem;
+                padding: 0 1.75rem;
                 max-width: 100%;
             }
-            .simple-nav { gap: 1.8rem; }
+            .main-name { margin-top: 0; font-size: 2.1rem; }
+            .korean-name { margin-bottom: 1.4rem; }
+            .tagline { white-space: normal; font-size: 0.95rem; }
+            .simple-nav { gap: 1.25rem; margin-bottom: 1rem; }
+            .simple-nav a { font-size: 0.8rem; }
         }
     </style>
 </head>
@@ -230,8 +237,8 @@
         </div>
     </main>
 
-    <script src="sky-extras.js?v=1"></script>
-    <script src="effects.js?v=101"></script>
+    <script src="sky-extras.js?v=2"></script>
+    <script src="effects.js?v=102"></script>
     <script>
         function copyEmail(event) {
             const email = 'rachelmaeng03@gmail.com';

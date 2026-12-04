@@ -3,7 +3,7 @@
     --white: #FFFFFF;
     --gray: #F5F5F5;
     --dark-gray: #333333;
-    --medium-gray: #7A8890;
+    --medium-gray: #98A3AD;
     --light-gray: #E0E0E0;
     --dark-green: #101828;
     --light-green: #D4D8DC;
@@ -847,4 +847,99 @@ a, button {
     .content-grid {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* ===== Polish pass: one type system and one column on every page ===== */
+body {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-weight: 400;
+    font-size: 19px;
+}
+
+.page-title,
+.list-item-title,
+.item-title,
+.link-title,
+.current-info h3,
+.content-page h2,
+.content-page h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.content-page {
+    width: 100%;
+    max-width: 760px;
+    margin: 7rem auto 4rem;
+    padding: 0 2rem;
+}
+
+.page-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.page-title {
+    font-size: 3.2rem;
+    font-weight: 500;
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+}
+
+.page-description {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 1.2rem;
+}
+
+.content-section {
+    margin-bottom: 3rem;
+}
+
+.content-section p,
+.content-section p:first-of-type {
+    font-size: 1.15rem;
+    line-height: 1.75;
+}
+
+.list-item-title {
+    font-size: 1.55rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.list-item-subtitle {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.1rem;
+    margin-top: 0.15rem;
+}
+
+.list-item {
+    padding: 1.4rem 0;
+}
+
+/* Back link: always say where it goes */
+.back-home {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    color: var(--medium-gray);
+}
+.back-home .text {
+    max-width: 80px;
+    margin-left: 0.45rem;
+}
+
+.site-footer,
+.site-footer p {
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    .content-page {
+        margin-top: 5rem;
+        padding: 0 1.4rem;
+    }
+    .page-title { font-size: 2.5rem; }
 }
