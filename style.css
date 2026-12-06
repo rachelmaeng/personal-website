@@ -990,3 +990,34 @@ body {
 /* Tight spacing inside list items */
 .content-section .list-item-subtitle { margin-bottom: 0.6rem; }
 .content-section .list-item-link p:last-of-type { margin-bottom: 0; }
+
+/* ===== One font everywhere: Inter, like the homepage tagline (12/2026) =====
+   The only exception is the name on the homepage (Rachel Maeng / 맹지현). */
+body,
+body *:not(.main-name):not(.korean-name) {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+body { font-weight: 300; font-size: 16px; }
+
+.page-title {
+    font-size: 2.6rem;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+}
+.page-description,
+.list-item-subtitle {
+    font-style: normal;
+    font-size: 0.92rem;
+    font-weight: 300;
+}
+.list-item-title {
+    font-size: 1.22rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+}
+.content-section p,
+.content-section p:first-of-type {
+    font-size: 1rem;
+    line-height: 1.8;
+}
+.current-info h3 { font-weight: 400; }
