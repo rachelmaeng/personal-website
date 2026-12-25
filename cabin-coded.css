@@ -1,0 +1,14 @@
+/* Consuming, coded cabin: one canvas scene filling the screen, in the homepage's navy and gold */
+body.cabin-page { background: #0B111B; }
+.scene { width: max(100vw, 160dvh); aspect-ratio: 16 / 10; animation: none; opacity: 1; }
+.scene.zoom { transform: translate(-50%, -50%) scale(1.6); filter: blur(3px) brightness(0.7); }
+#cabinCanvas { position: absolute; inset: 0; display: block; }
+.hot-shelf    { left: 6.9%;  top: 12%;  width: 23.8%; height: 42%; }
+.hot-deck     { left: 9.4%;  top: 61%;  width: 15.6%; height: 9%; }
+.hot-posters  { left: 67.5%; top: 9.5%; width: 22.5%; height: 48.5%; }
+.hot-computer { left: 42.5%; top: 47%;  width: 16.3%; height: 24.6%; }
+.hot-book     { left: 67.5%; top: 63%;  width: 13.8%; height: 8%; }
+.hot::after { background: radial-gradient(closest-side, rgba(232, 200, 112, 0.14), transparent); }
+@media (max-width: 760px) {
+    .scene { height: 100dvh; width: auto; aspect-ratio: 16 / 10; }
+}

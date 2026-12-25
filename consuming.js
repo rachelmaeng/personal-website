@@ -261,6 +261,7 @@ if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
 // The room is dark: the cursor carries a warm light, and the lamp keeps a small pool lit
 (function lantern() {
     const dark = document.getElementById('darkness');
+    if (!dark) return;
     let x = innerWidth * 0.5, y = innerHeight * 0.55, tx = x, ty = y;
     const touch = matchMedia('(hover: none)').matches;
     addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });

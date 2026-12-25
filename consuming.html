@@ -8,14 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="pages.css?v=10">
+    <link rel="stylesheet" href="pages.css?v=11">
     <link rel="stylesheet" href="consuming.css?v=3">
     <link rel="stylesheet" href="cabin.css?v=5">
     <link rel="stylesheet" href="cabin-drawn.css?v=2">
+    <link rel="stylesheet" href="cabin-coded.css?v=1">
 </head>
 <body class="cabin-page">
-    <div class="darkness" id="darkness" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
     <div class="copy-feedback" id="copyFeedback">email copied</div>
 
     <header class="site-header">
@@ -34,11 +33,7 @@
         <!-- The cabin: every object opens something -->
         <div class="cabin-wrap" id="cabinWrap">
             <div class="scene" id="cabin">
-                <img class="scene-art" src="art/cabin.jpg" alt="A drawing of a wooden boat cabin at night: a shelf of cassette tapes, a round porthole looking out at the sea and a lighthouse, film posters on the wall, and a desk with a tape deck, a lamp, an old computer, a red book and a mug." draggable="false">
-                <canvas class="scene-porthole" id="portholeSky" aria-hidden="true"></canvas>
-                <span class="scene-screen" aria-hidden="true"></span>
-                <span class="scene-lamp" aria-hidden="true"></span>
-                <span class="scene-steam" aria-hidden="true"><span></span><span></span></span>
+                <canvas id="cabinCanvas" aria-hidden="true"></canvas>
 
                 <button class="hot hot-shelf" data-open="music" aria-label="The cassette shelf (music)"></button>
                 <button class="hot hot-deck" data-open="music" aria-label="The tape deck (music)" tabindex="-1"></button>
@@ -132,6 +127,7 @@
 
     <script src="sky-extras.js?v=3"></script>
     <script src="site.js?v=1"></script>
-    <script src="consuming.js?v=6"></script>
+    <script src="consuming.js?v=7"></script>
+    <script src="cabin-scene.js?v=2"></script>
 </body>
 </html>

@@ -407,43 +407,11 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
     .board { grid-template-columns: 1fr; gap: 2.5rem; padding: 0.75rem 1rem 0; }
 }
 
-/* ===== Drawn background (oil pastel sea and sky), same world as the homepage ===== */
-body { background: #0E1730; }
-.inner-art { position: fixed; inset: 0; z-index: 0; pointer-events: none; animation: artIn 1.2s ease both; }
-.inner-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; user-select: none; }
-.inner-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 10, 24, 0.5), rgba(6, 10, 24, 0.35) 70%, rgba(6, 10, 24, 0.1)); }
-@keyframes artIn { from { opacity: 0; } to { opacity: 1; } }
-#constellation-canvas { z-index: 0; }
-.site-header, .content-page, .site-footer { position: relative; z-index: 1; }
-:root { --text-2: #C3CCD8; --text-3: #95A1B2; --line: rgba(220, 228, 240, 0.14); }
-.site-name, .page-title, .list-item-title, .content-section p { text-shadow: 0 1px 12px rgba(4, 8, 20, 0.6); }
-/* a soft shadow behind the text column so the pastel texture doesn't fight the words */
-.content-page::before {
-    content: ''; position: absolute; inset: 3rem -3rem 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(70% 60% at 50% 35%, rgba(6, 10, 24, 0.55), transparent 80%);
-    filter: blur(10px);
-}
-
-.inner-art img { filter: saturate(0.62) brightness(0.8) contrast(1.06) sepia(0.12); }
-.inner-art { z-index: 1; }
-#constellation-canvas { z-index: 0; }
-.inner-art img { display: none; }
-
-/* No cursive anywhere (12/25): page subtitles, polaroid captions, signature all in Inter */
-.page-description {
-    font-family: 'Inter', sans-serif !important;
-    font-size: 0.95rem; line-height: 1.5; color: var(--text-3);
-    transform: none; display: block; margin-top: 0.35rem;
-    background: none; text-shadow: 0 1px 10px rgba(4, 8, 20, 0.6);
-}
-.hand, .polaroid .caption, .label-title, .poster-tag span, .recipe-name, .page-head, .recipe-index .hand, .note-card .hand {
-    font-family: 'Inter', sans-serif !important; letter-spacing: -0.01em;
-}
+/* No cursive anywhere (12/25) */
+.page-description { font-family: 'Inter', sans-serif !important; font-size: 0.95rem; line-height: 1.5; color: var(--text-3); transform: none; display: block; margin-top: 0.35rem; }
+.hand, .polaroid .caption, .label-title, .poster-tag span, .recipe-name, .page-head, .recipe-index .hand, .note-card .hand { font-family: 'Inter', sans-serif !important; letter-spacing: -0.01em; }
 .polaroid .caption { font-size: 0.95rem; font-weight: 500; }
 .recipe-name { font-size: 1.6rem; font-weight: 500; }
 .page-head { font-size: 1.05rem; font-weight: 500; transform: none; }
 .recipe-index .hand { font-size: 0.95rem; }
 .content-section .signature { display: none; }
-
-/* no dark box behind the text column */
-.content-page::before { display: none; }
