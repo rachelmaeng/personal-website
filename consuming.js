@@ -73,26 +73,22 @@ insertTape(0);
 
 // ===== Corkboard =====
 const PINS = ['#C8553D', '#E8C870', '#4F7CAC', '#7FA37A', '#D98AA0'];
-function showBoard(which) {
-    document.querySelectorAll('.sub-tab').forEach(t => t.classList.toggle('active', t.getAttribute('onclick').includes(`'${which}'`)));
+function showBoard() {
     const board = document.getElementById('corkBoard');
-    board.innerHTML = FILMS[which].map((f, i) => {
-        const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2][i % 7];
-        const useTape = i % 3 === 1;
-        const fasten = useTape
-            ? `<span class="tape" style="--tape:${tilt > 0 ? -6 : 5}deg"></span>`
-            : `<span class="pushpin" style="--pin:${PINS[i % PINS.length]}"></span>`;
-        return `
-        <a class="poster" href="${f[2]}" target="_blank" rel="noopener" style="--tilt:${tilt}deg; --d:${i * 60}ms">
-            ${fasten}
-            <img src="${f[3]}" alt="${esc(f[0])}" loading="lazy">
-            <span class="poster-tag"><span class="hand">${esc(f[0])}</span><small>${esc(f[1])}</small></span>
-        </a>`;
-    }).join('') + `
-        <div class="note-card" style="--tilt:${which === 'favorites' ? 3 : -3}deg; --d:${FILMS[which].length * 60}ms">
-            <span class="pushpin" style="--pin:#E8C870"></span>
-            <span class="hand">${which === 'favorites' ? 'all-time favorites, no notes' : 'watched lately'}</span>
+    const group = (key, label, offset) => `
+        <div class="cork-row">
+            <div class="cork-tag" style="--tilt:${offset ? 2 : -2}deg"><span class="pushpin" style="--pin:#E8C870"></span>${label}</div>
+            ${FILMS[key].map((f, i) => {
+                const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2][(i + offset) % 7];
+                const fasten = (i + offset) % 3 === 1
+                    ? `<span class="tape" style="--tape:${tilt > 0 ? -6 : 5}deg"></span>`
+                    : `<span class="pushpin" style="--pin:${PINS[(i + offset) % PINS.length]}"></span>`;
+                return `<a class="poster" href="${f[2]}" target="_blank" rel="noopener" style="--tilt:${tilt}deg; --d:${(i + offset) * 50}ms" title="${esc(f[0])}, ${esc(f[1])}">
+                    ${fasten}<img src="${f[3]}" alt="${esc(f[0])}" loading="lazy">
+                    <span class="poster-tag"><span>${esc(f[0])}</span><small>${esc(f[1])}</small></span></a>`;
+            }).join('')}
         </div>`;
+    board.innerHTML = group('favorites', 'favorites', 0) + group('recent', 'lately', 3);
 }
 showBoard('favorites');
 
