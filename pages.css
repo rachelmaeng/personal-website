@@ -428,3 +428,19 @@ body { background: #0E1730; }
 .inner-art { z-index: 1; }
 #constellation-canvas { z-index: 0; }
 .inner-art img { display: none; }
+
+/* No cursive anywhere (12/25): page subtitles, polaroid captions, signature all in Inter */
+.page-description {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 0.95rem; line-height: 1.5; color: var(--text-3);
+    transform: none; display: block; margin-top: 0.35rem;
+    background: none; text-shadow: 0 1px 10px rgba(4, 8, 20, 0.6);
+}
+.hand, .polaroid .caption, .label-title, .poster-tag span, .recipe-name, .page-head, .recipe-index .hand, .note-card .hand {
+    font-family: 'Inter', sans-serif !important; letter-spacing: -0.01em;
+}
+.polaroid .caption { font-size: 0.95rem; font-weight: 500; }
+.recipe-name { font-size: 1.6rem; font-weight: 500; }
+.page-head { font-size: 1.05rem; font-weight: 500; transform: none; }
+.recipe-index .hand { font-size: 0.95rem; }
+.content-section .signature { display: none; }
