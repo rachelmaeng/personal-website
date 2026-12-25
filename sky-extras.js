@@ -226,7 +226,7 @@ document.addEventListener('click', (e) => {
     }
     #wish-card.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -140%); }
     #wish-card .wish-kind { font-family: 'Inter', sans-serif; font-size: 0.7rem; letter-spacing: 0.04em; color: #E8C870; }
-    #wish-card .wish-label { font-family: 'Crimson Text', Georgia, serif; font-size: 1.05rem; color: #D4D8DC; }
+    #wish-card .wish-label { font-family: 'Inter', sans-serif; font-size: 0.95rem; color: #D4D8DC; }
     #wish-card:hover .wish-label { color: #fff; }
     `;
     const style = document.createElement('style');

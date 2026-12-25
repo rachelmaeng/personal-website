@@ -7,17 +7,22 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pages.css?v=1">
 </head>
 <body>
     <canvas id="constellation-canvas"></canvas>
+    <div class="copy-feedback" id="copyFeedback">email copied</div>
 
-    <!-- Back to Home -->
-    <a href="index.html" class="back-home">
-        <span class="arrow">←</span>
-        <span class="text">Home</span>
-    </a>
+    <header class="site-header">
+        <a href="index.html" class="site-name">Rachel Maeng</a>
+        <nav class="site-nav">
+            <a href="about.html">about</a>
+            <a href="building.html" aria-current="page">projects</a>
+            <a href="writing.html">writing</a>
+            <a href="consuming.html">consuming</a>
+        </nav>
+    </header>
 
     <main class="content-page">
         <div class="page-header">
@@ -28,17 +33,18 @@
         <section class="content-section">
             <ul class="simple-list">
                 <li class="list-item">
-                    <a href="https://www.boompay.app/integrations" target="_blank" class="list-item-link">
-                        <h3 class="list-item-title">Boom Integrations page</h3>
-                        <p class="list-item-subtitle">Boom</p>
+                    <a href="https://www.boompay.app/integrations" target="_blank" rel="noopener" class="list-item-link">
+                        <h3 class="list-item-title">Boom integrations page</h3>
+                        <p class="list-item-subtitle">boompay.app</p>
                         <p class="list-item-text">Wrote and shipped Boom's integrations page, from copy to launch.</p>
                         <img class="project-thumb" src="boom-integrations.jpg" alt="Boom integrations page" loading="lazy">
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://girlhud.xyz/" target="_blank" class="list-item-link">
+                    <a href="https://girlhud.xyz/" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">GirlHud</h3>
-                        <p class="list-item-text">A theme customization tool for Claude Code that makes terminal interfaces more personalized.</p>
+                        <p class="list-item-subtitle">girlhud.xyz</p>
+                        <p class="list-item-text">A theme customizer for Claude Code, so your terminal looks like yours.</p>
                         <img class="project-thumb" src="girlhud.jpg" alt="GirlHud theme customizer" loading="lazy">
                     </a>
                 </li>
@@ -48,12 +54,18 @@
 
     <footer class="site-footer">
         <div class="footer-content">
-            <p>Austin, Texas</p>
-            <p>© <script>document.write(new Date().getFullYear())</script></p>
+            <p>Austin, TX <span aria-hidden="true">·</span> <span class="footer-time" id="austin-time"></span></p>
+            <div class="footer-links">
+                <button type="button" onclick="copyEmail(event)">email</button>
+                <a href="https://www.linkedin.com/in/rachelhmaeng/" target="_blank" rel="noopener">linkedin</a>
+                <a href="https://substack.com/@rachelmaeng" target="_blank" rel="noopener">substack</a>
+                <a href="https://x.com/rachelhmaeng" target="_blank" rel="noopener">x</a>
+            </div>
         </div>
     </footer>
 
     <script src="sky-extras.js?v=2"></script>
-    <script src="stars.js"></script>
+    <script src="inner-sky.js?v=1"></script>
+    <script src="site.js?v=1"></script>
 </body>
 </html>

@@ -7,17 +7,22 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pages.css?v=1">
 </head>
 <body>
     <canvas id="constellation-canvas"></canvas>
+    <div class="copy-feedback" id="copyFeedback">email copied</div>
 
-    <!-- Back to Home -->
-    <a href="index.html" class="back-home">
-        <span class="arrow">←</span>
-        <span class="text">Home</span>
-    </a>
+    <header class="site-header">
+        <a href="index.html" class="site-name">Rachel Maeng</a>
+        <nav class="site-nav">
+            <a href="about.html">about</a>
+            <a href="building.html">projects</a>
+            <a href="writing.html" aria-current="page">writing</a>
+            <a href="consuming.html">consuming</a>
+        </nav>
+    </header>
 
     <main class="content-page">
         <div class="page-header">
@@ -26,29 +31,32 @@
         </div>
 
         <!-- Tabs -->
-        <div class="writing-tabs">
-            <button class="writing-tab active" onclick="switchTab('personal')">personal</button>
-            <button class="writing-tab" onclick="switchTab('work')">work</button>
+        <div class="tabs" role="tablist">
+            <button class="tab active" onclick="switchTab('personal')">personal</button>
+            <button class="tab" onclick="switchTab('work')">work</button>
         </div>
 
         <section class="content-section" id="tab-personal">
             <ul class="simple-list">
                 <li class="list-item">
-                    <a href="https://rachelmaeng.substack.com/p/what-english-cant-say" target="_blank" class="list-item-link">
+                    <a href="https://rachelmaeng.substack.com/p/what-english-cant-say" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">What English Can't Say</h3>
-                        <p class="list-item-subtitle">On language, culture, and what gets lost in translation</p>
+                        <p class="list-item-subtitle">Substack</p>
+                        <p class="list-item-text">On language, culture, and what gets lost in translation</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://open.substack.com/pub/rachelmaeng/p/the-extinction-of-the-preteen?utm_campaign=post-expanded-share&utm_medium=web" target="_blank" class="list-item-link">
+                    <a href="https://open.substack.com/pub/rachelmaeng/p/the-extinction-of-the-preteen?utm_campaign=post-expanded-share&utm_medium=web" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">The Extinction of the Preteen</h3>
-                        <p class="list-item-subtitle">On childhood and growing up too fast</p>
+                        <p class="list-item-subtitle">Substack</p>
+                        <p class="list-item-text">On childhood and growing up too fast</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://substack.com/@rachelmaengo/note/p-182064818?r=4sustf&utm_source=notes-share-action&utm_medium=web" target="_blank" class="list-item-link">
+                    <a href="https://substack.com/@rachelmaengo/note/p-182064818?r=4sustf&utm_source=notes-share-action&utm_medium=web" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">Get Back in the Kitchen (But Not That Kitchen)</h3>
-                        <p class="list-item-subtitle">On gender dynamics in professional cooking</p>
+                        <p class="list-item-subtitle">Substack</p>
+                        <p class="list-item-text">On gender dynamics in professional cooking</p>
                     </a>
                 </li>
             </ul>
@@ -57,43 +65,43 @@
         <section class="content-section" id="tab-work" style="display:none">
             <ul class="simple-list">
                 <li class="list-item">
-                    <a href="https://www.boompay.app/case-studies/rentready" target="_blank" class="list-item-link">
+                    <a href="https://www.boompay.app/case-studies/rentready" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">Why RentReady Homes Switched to BoomScreen and Never Looked Back</h3>
                         <p class="list-item-subtitle">Boom</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://www.boompay.app/post/rental-application-fraud-2026-ai" target="_blank" class="list-item-link">
+                    <a href="https://www.boompay.app/post/rental-application-fraud-2026-ai" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">Rental Application Fraud in 2026: How AI Is Creating Fake Pay Stubs and Synthetic Identities</h3>
                         <p class="list-item-subtitle">Boom</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://www.boompay.app/post/income-verification-rental-applications-2026" target="_blank" class="list-item-link">
+                    <a href="https://www.boompay.app/post/income-verification-rental-applications-2026" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">Income Verification for Rental Applications: Bank Data vs. Payroll Login vs. Documents</h3>
                         <p class="list-item-subtitle">Boom</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://podqi.com/blog/madhappy-protecting-the-brand-behind-the-movement" target="_blank" class="list-item-link">
+                    <a href="https://podqi.com/blog/madhappy-protecting-the-brand-behind-the-movement" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">Madhappy: Protecting the Brand Behind the Movement</h3>
                         <p class="list-item-subtitle">Podqi</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://podqi.com/blog/how-jones-road-beauty-reclaimed-google-s-front-page-with-podqi" target="_blank" class="list-item-link">
+                    <a href="https://podqi.com/blog/how-jones-road-beauty-reclaimed-google-s-front-page-with-podqi" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">How Jones Road Beauty Reclaimed Google's Front Page</h3>
                         <p class="list-item-subtitle">Podqi</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://podqi.com/blog/milano-cortina-counterfeiting" target="_blank" class="list-item-link">
+                    <a href="https://podqi.com/blog/milano-cortina-counterfeiting" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">Milano Cortina & the Counterfeit Problem</h3>
                         <p class="list-item-subtitle">Podqi</p>
                     </a>
                 </li>
                 <li class="list-item">
-                    <a href="https://podqi.com/blog/how-counterfeiters-hijack-the-world-s-biggest-festival" target="_blank" class="list-item-link">
+                    <a href="https://podqi.com/blog/how-counterfeiters-hijack-the-world-s-biggest-festival" target="_blank" rel="noopener" class="list-item-link">
                         <h3 class="list-item-title">How Counterfeiters Hijack the World's Biggest Festival</h3>
                         <p class="list-item-subtitle">Podqi</p>
                     </a>
@@ -101,37 +109,11 @@
             </ul>
         </section>
 
-        <style>
-            .writing-tabs {
-                display: flex;
-                gap: 1.5rem;
-                margin-bottom: 2.5rem;
-            }
-            .writing-tab {
-                background: none;
-                border: none;
-                font-family: 'Cormorant Garamond', Georgia, serif;
-                font-size: 1rem;
-                color: var(--medium-gray);
-                cursor: pointer;
-                padding: 0;
-                padding-bottom: 0.3rem;
-                border-bottom: 1px solid transparent;
-                transition: all 0.3s ease;
-                letter-spacing: 0.05em;
-            }
-            .writing-tab:hover { color: var(--light-green); }
-            .writing-tab.active {
-                color: var(--light-green);
-                border-bottom-color: var(--accent);
-            }
-        </style>
-
         <script>
             function switchTab(tab) {
                 document.getElementById('tab-personal').style.display = tab === 'personal' ? '' : 'none';
                 document.getElementById('tab-work').style.display = tab === 'work' ? '' : 'none';
-                document.querySelectorAll('.writing-tab').forEach((el, i) => {
+                document.querySelectorAll('.tab').forEach((el, i) => {
                     el.classList.toggle('active', (i === 0 && tab === 'personal') || (i === 1 && tab === 'work'));
                 });
             }
@@ -140,12 +122,18 @@
 
     <footer class="site-footer">
         <div class="footer-content">
-            <p>Austin, Texas</p>
-            <p>© <script>document.write(new Date().getFullYear())</script></p>
+            <p>Austin, TX <span aria-hidden="true">·</span> <span class="footer-time" id="austin-time"></span></p>
+            <div class="footer-links">
+                <button type="button" onclick="copyEmail(event)">email</button>
+                <a href="https://www.linkedin.com/in/rachelhmaeng/" target="_blank" rel="noopener">linkedin</a>
+                <a href="https://substack.com/@rachelmaeng" target="_blank" rel="noopener">substack</a>
+                <a href="https://x.com/rachelhmaeng" target="_blank" rel="noopener">x</a>
+            </div>
         </div>
     </footer>
 
     <script src="sky-extras.js?v=2"></script>
-    <script src="stars.js"></script>
+    <script src="inner-sky.js?v=1"></script>
+    <script src="site.js?v=1"></script>
 </body>
 </html>
