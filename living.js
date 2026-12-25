@@ -68,10 +68,10 @@ function livingDrawing(o) {
             const dx = Math.sin(y * 0.06 - t * 1.0) * amp + Math.sin(y * 0.017 + t * 0.55) * amp * 0.7;
             ctx.drawImage(img, 0, y, o.w, band + 1, X(0) + dx * s - 8, Y(y), o.w * s + 16, (band + 1) * s);
         }
-        // the boat rides it
+        // the boat stays still, so the water right around it doesn't tear
         if (boatCv) {
             const [bx, by, bw, bh] = o.boat;
-            const bob = reduce ? 0 : Math.sin(t * 1.2) * 2.2, tilt = reduce ? 0 : Math.sin(t * 1.2 + 0.9) * 0.03;
+            const bob = 0, tilt = 0; // the boat stays put: moving its cut-out looked pasted on
             ctx.save();
             ctx.translate(X(bx + bw / 2), Y(by + bh * 0.8 + bob));
             ctx.rotate(tilt);
