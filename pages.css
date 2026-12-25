@@ -310,3 +310,99 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 .content-section .simple-list .list-item-subtitle { font-size: 0.85rem; }
 .content-section .simple-list .list-item-text { margin-top: 0.3rem; font-size: 0.9rem; line-height: 1.6; }
 .list-item-link:has(.project-thumb) .list-item-text { margin-top: 0.6rem; }
+
+/* ===== Scrapbook touches: cursive notes, taped polaroids ===== */
+.hand {
+    font-family: 'La Belle Aurore', cursive;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+.page-description {
+    font-family: 'La Belle Aurore', cursive;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: #CFC3A8;
+    margin-top: 0.5rem;
+    transform: rotate(-1.5deg);
+    transform-origin: left center;
+    display: inline-block;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem 2.5rem;
+    padding: 0.75rem 0.5rem 0;
+}
+.pin { margin: 0; }
+.pin figcaption {
+    margin: 1.1rem 0.4rem 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-2);
+}
+.polaroid {
+    position: relative;
+    display: block;
+    padding: 12px 12px 0;
+    background: #EFEADF;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    border-radius: 2px;
+    text-decoration: none;
+    transform: rotate(var(--tilt, 0deg));
+    box-shadow: 0 1px 1px rgba(0,0,0,0.25), 0 14px 34px rgba(0, 0, 0, 0.45);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+.polaroid:hover {
+    transform: rotate(0deg) translateY(-6px) scale(1.015);
+    box-shadow: 0 1px 1px rgba(0,0,0,0.25), 0 22px 44px rgba(0, 0, 0, 0.5), 0 0 40px rgba(232, 200, 112, 0.08);
+}
+.polaroid .photo {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #1b2333;
+}
+.polaroid .photo img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: top;
+    display: block;
+    filter: saturate(0.92) contrast(1.02);
+}
+.polaroid .caption {
+    display: block;
+    padding: 0.7rem 0.25rem 0.85rem;
+    text-align: center;
+    font-family: 'La Belle Aurore', cursive;
+    font-size: 1.35rem;
+    line-height: 1.3;
+    color: #2A2F3A;
+}
+.polaroid .tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 92px;
+    height: 26px;
+    margin-left: -46px;
+    background: var(--tape-color, rgba(232, 200, 112, 0.5));
+    transform: rotate(var(--tape, -3deg));
+    /* torn ends */
+    clip-path: polygon(3% 8%, 0 30%, 4% 52%, 1% 76%, 4% 100%, 96% 94%, 100% 72%, 97% 48%, 100% 22%, 96% 0);
+    box-shadow: inset 0 0 0 100px rgba(255,255,255,0.06);
+    z-index: 2;
+}
+
+/* Signed in cursive at the end of About */
+.content-section .signature {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-family: 'La Belle Aurore', cursive;
+    font-size: 1.9rem;
+    color: #CFC3A8;
+    transform: rotate(-4deg);
+}
+
+@media (max-width: 640px) {
+    .board { grid-template-columns: 1fr; gap: 2.5rem; padding: 0.75rem 1rem 0; }
+}

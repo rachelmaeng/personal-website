@@ -7,8 +7,8 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="pages.css?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=La+Belle+Aurore&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pages.css?v=2">
     <style>
         /* Tab Content */
         .tab-content {
@@ -369,17 +369,81 @@
     <main class="content-page">
         <div class="page-header">
             <h1 class="page-title">Consuming</h1>
+            <p class="page-description">what's on repeat</p>
         </div>
 
         <div class="tabs main-tabs">
-            <button class="tab main-tab active" onclick="switchMainTab('films')">films</button>
-            <button class="tab main-tab" onclick="switchMainTab('music')">music</button>
+            <button class="tab main-tab active" onclick="switchMainTab('music')">music</button>
+            <button class="tab main-tab" onclick="switchMainTab('films')">films</button>
             <button class="tab main-tab" onclick="switchMainTab('websites')">websites</button>
             <button class="tab main-tab" onclick="switchMainTab('recipes')">recipes</button>
         </div>
 
+        <!-- MUSIC TAB -->
+        <div class="tab-content active" id="music-tab">
+            <div class="carousel-container music-carousel">
+                <div class="carousel-wrapper">
+                    <button class="carousel-nav nav-left-music" onclick="moveMusicCarousel(-1)">←</button>
+                    <div class="carousel" id="musicCarousel">
+                        <div class="carousel-card" data-position="0" data-index="0" data-title="Knockin' on Heaven's Door" data-info="Guns N' Roses" data-url="https://open.spotify.com/track/4JiEyzf0Md7KEFFGWDDdCr">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e0292d21aef6c0d288cc4c05973" alt="Knockin' on Heaven's Door">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="1" data-index="1" data-title="Uptown Girl" data-info="Billy Joel" data-url="https://open.spotify.com/track/5zA8vzDGqPl2AzZkEYQGKh">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e0229c68eb2726f08eca5ba8613" alt="Uptown Girl">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="2" data-index="2" data-title="Sleepyhead" data-info="Passion Pit" data-url="https://open.spotify.com/track/4prEPl61C8qZpeo3IkYSMl">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e023437e8bbed340ca556c42c04" alt="Sleepyhead">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="hidden" data-index="3" data-title="Under Pressure" data-info="Queen & David Bowie" data-url="https://open.spotify.com/track/2fuCquhmrzHpu5xcA1ci9x">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e02a1e05e1048e2cf2737adf742" alt="Under Pressure">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="hidden" data-index="4" data-title="Southern Nights" data-info="Glen Campbell" data-url="https://open.spotify.com/track/7kv7zBjMtVf0eIJle2VZxn">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e02461762c15f05e141fe6f3097" alt="Southern Nights">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="hidden" data-index="5" data-title="Layla" data-info="Derek & The Dominos" data-url="https://open.spotify.com/track/2kkvB3RNRzwjFdGhaUA0tz">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e02fbcaf7402f38faac27610efc" alt="Layla">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="hidden" data-index="6" data-title="November Rain" data-info="Guns N' Roses" data-url="https://open.spotify.com/track/3YRCqOhFifThpSRFJ1VWFM">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e02e44963b8bb127552ac761873" alt="November Rain">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                        <div class="carousel-card" data-position="hidden" data-index="7" data-title="Pas de Deux" data-info="Pyotr Ilyich Tchaikovsky" data-url="https://open.spotify.com/track/2oF4mu55DPVyKqV5KGvB8s">
+                            <div class="vinyl-inner">
+                                <img src="https://i.scdn.co/image/ab67616d00001e02388d94cc6a144675cf482e1b" alt="Pas de Deux">
+                                <span class="vinyl-center"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="carousel-nav nav-right-music" onclick="moveMusicCarousel(1)">→</button>
+                </div>
+                <div class="carousel-indicators" id="musicIndicators"></div>
+                <p class="hover-hint">hover to browse</p>
+                <div class="current-info" id="musicInfo"></div>
+            </div>
+        </div>
+
         <!-- FILMS TAB -->
-        <div class="tab-content active" id="films-tab">
+        <div class="tab-content" id="films-tab">
             <div class="sub-tabs">
                 <button class="sub-tab active" onclick="switchFilmTab('favorites')">favorites</button>
                 <button class="sub-tab" onclick="switchFilmTab('recent')">recently watched</button>
@@ -450,69 +514,6 @@
 
                     <div class="current-info" id="recentInfo"></div>
                 </div>
-            </div>
-        </div>
-
-        <!-- MUSIC TAB -->
-        <div class="tab-content" id="music-tab">
-            <div class="carousel-container music-carousel">
-                <div class="carousel-wrapper">
-                    <button class="carousel-nav nav-left-music" onclick="moveMusicCarousel(-1)">←</button>
-                    <div class="carousel" id="musicCarousel">
-                        <div class="carousel-card" data-position="0" data-index="0" data-title="Knockin' on Heaven's Door" data-info="Guns N' Roses" data-url="https://open.spotify.com/track/4JiEyzf0Md7KEFFGWDDdCr">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e0292d21aef6c0d288cc4c05973" alt="Knockin' on Heaven's Door">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="1" data-index="1" data-title="Uptown Girl" data-info="Billy Joel" data-url="https://open.spotify.com/track/5zA8vzDGqPl2AzZkEYQGKh">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e0229c68eb2726f08eca5ba8613" alt="Uptown Girl">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="2" data-index="2" data-title="Sleepyhead" data-info="Passion Pit" data-url="https://open.spotify.com/track/4prEPl61C8qZpeo3IkYSMl">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e023437e8bbed340ca556c42c04" alt="Sleepyhead">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="hidden" data-index="3" data-title="Under Pressure" data-info="Queen & David Bowie" data-url="https://open.spotify.com/track/2fuCquhmrzHpu5xcA1ci9x">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e02a1e05e1048e2cf2737adf742" alt="Under Pressure">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="hidden" data-index="4" data-title="Southern Nights" data-info="Glen Campbell" data-url="https://open.spotify.com/track/7kv7zBjMtVf0eIJle2VZxn">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e02461762c15f05e141fe6f3097" alt="Southern Nights">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="hidden" data-index="5" data-title="Layla" data-info="Derek & The Dominos" data-url="https://open.spotify.com/track/2kkvB3RNRzwjFdGhaUA0tz">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e02fbcaf7402f38faac27610efc" alt="Layla">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="hidden" data-index="6" data-title="November Rain" data-info="Guns N' Roses" data-url="https://open.spotify.com/track/3YRCqOhFifThpSRFJ1VWFM">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e02e44963b8bb127552ac761873" alt="November Rain">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                        <div class="carousel-card" data-position="hidden" data-index="7" data-title="Pas de Deux" data-info="Pyotr Ilyich Tchaikovsky" data-url="https://open.spotify.com/track/2oF4mu55DPVyKqV5KGvB8s">
-                            <div class="vinyl-inner">
-                                <img src="https://i.scdn.co/image/ab67616d00001e02388d94cc6a144675cf482e1b" alt="Pas de Deux">
-                                <span class="vinyl-center"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="carousel-nav nav-right-music" onclick="moveMusicCarousel(1)">→</button>
-                </div>
-                <div class="carousel-indicators" id="musicIndicators"></div>
-                <p class="hover-hint">hover to browse</p>
-                <div class="current-info" id="musicInfo"></div>
             </div>
         </div>
 
