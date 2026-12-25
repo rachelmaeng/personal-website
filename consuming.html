@@ -11,9 +11,9 @@
     <link rel="stylesheet" href="pages.css?v=3">
     <link rel="stylesheet" href="consuming.css?v=3">
     <link rel="stylesheet" href="cabin.css?v=5">
+    <link rel="stylesheet" href="cabin-drawn.css?v=1">
 </head>
 <body class="cabin-page">
-    <div class="room" aria-hidden="true"><span class="room-wall"></span><span class="room-beam"></span><span class="room-desk"><span class="drawer d1"></span><span class="drawer d2"></span></span><span class="room-vignette"></span></div>
     <div class="darkness" id="darkness" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
     <div class="copy-feedback" id="copyFeedback">email copied</div>
@@ -33,62 +33,18 @@
 
         <!-- The cabin: every object opens something -->
         <div class="cabin-wrap" id="cabinWrap">
-            <div class="cabin" id="cabin">
-                <span class="lamp-glow" aria-hidden="true"></span>
+            <div class="scene" id="cabin">
+                <img class="scene-art" src="art/cabin.jpg" alt="A drawing of a wooden boat cabin at night: a shelf of cassette tapes, a round porthole looking out at the sea and a lighthouse, film posters on the wall, and a desk with a tape deck, a lamp, an old computer, a red book and a mug." draggable="false">
+                <canvas class="scene-porthole" id="portholeSky" aria-hidden="true"></canvas>
+                <span class="scene-screen" aria-hidden="true"><span class="cursor">_</span></span>
+                <span class="scene-lamp" aria-hidden="true"></span>
+                <span class="scene-steam" aria-hidden="true"><span></span><span></span></span>
 
-                <!-- Porthole with the sea outside -->
-                <div class="porthole" aria-hidden="true">
-                    <canvas id="portholeSky"></canvas>
-                    <span class="porthole-glass"></span>
-                    <span class="bolt b1"></span><span class="bolt b2"></span><span class="bolt b3"></span><span class="bolt b4"></span>
-                    <span class="bolt b5"></span><span class="bolt b6"></span><span class="bolt b7"></span><span class="bolt b8"></span>
-                </div>
-
-                <!-- Cassette shelf -->
-                <button class="obj shelf" data-open="music" aria-label="Open the cassettes (music)">
-                    <span class="shelf-box">
-                        <span class="shelf-row" id="shelfRow1"></span>
-                        <span class="shelf-row" id="shelfRow2"></span>
-                        <span class="shelf-row" id="shelfRow3"></span>
-                    </span>
-                </button>
-
-                <!-- Posters on the wall -->
-                <button class="obj posters" data-open="films" aria-label="Open the movie posters (films)">
-                    <span class="wall-poster p1"><img src="https://image.tmdb.org/t/p/w185/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" alt=""></span>
-                    <span class="wall-poster p2"><img src="https://image.tmdb.org/t/p/w185/f4oZTcfGrVTXKTWg157AwikXqmP.jpg" alt=""></span>
-                    <span class="wall-poster p3"><img src="https://image.tmdb.org/t/p/w185/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg" alt=""></span>
-                </button>
-
-
-                <!-- Tape deck on the desk (also music) -->
-                <button class="obj mini-deck" data-open="music" aria-label="Open the tape deck (music)" tabindex="-1">
-                    <span class="mini-deck-body"><span class="mini-window"><span class="mini-reel"></span><span class="mini-reel"></span></span><span class="mini-led"></span></span>
-                </button>
-
-                <!-- Lamp -->
-                <div class="lamp" aria-hidden="true">
-                    <span class="lamp-shade"></span><span class="lamp-bulb"></span><span class="lamp-arm"></span><span class="lamp-base"></span>
-                </div>
-
-                <!-- Old computer -->
-                <button class="obj computer" data-open="websites" aria-label="Open the old computer (websites)">
-                    <span class="crt">
-                        <span class="crt-screen"><span class="crt-text"><span class="cursor">_</span></span></span>
-                        <span class="crt-badge"></span>
-                    </span>
-                    <span class="crt-stand"></span>
-                    <span class="keyboard"></span>
-                </button>
-
-                <!-- Recipe book -->
-                <button class="obj book" data-open="recipes" aria-label="Open the recipe book">
-                    <span class="book-cover"></span>
-                    <span class="book-edge"></span>
-                </button>
-
-                <!-- Mug -->
-                <div class="mug" aria-hidden="true"><span class="steam"></span><span class="steam s2"></span></div>
+                <button class="hot hot-shelf" data-open="music" aria-label="The cassette shelf (music)"></button>
+                <button class="hot hot-deck" data-open="music" aria-label="The tape deck (music)" tabindex="-1"></button>
+                <button class="hot hot-posters" data-open="films" aria-label="The posters (films)"></button>
+                <button class="hot hot-computer" data-open="websites" aria-label="The old computer (websites)"></button>
+                <button class="hot hot-book" data-open="recipes" aria-label="The red book (recipes)"></button>
             </div>
         </div>
 
@@ -180,6 +136,6 @@
 
     <script src="sky-extras.js?v=3"></script>
     <script src="site.js?v=1"></script>
-    <script src="consuming.js?v=4"></script>
+    <script src="consuming.js?v=5"></script>
 </body>
 </html>

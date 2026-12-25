@@ -117,24 +117,6 @@ const RECIPES = [
     ["Cream Puffs", "homemade", "sugarspunrun.com", "https://sugarspunrun.com/cream-puffs/"],
 ];
 
-// ===== Shelf: cassette spines stacked in cubbies =====
-(function fillShelf() {
-    const spine = ['#C8553D', '#E3CFA4', '#4F7CAC', '#7FA37A', '#D98AA0', '#E9DFC8', '#8C6BAE', '#D6A05A', '#5A6B7C', '#B7C4CC', '#2E2E33'];
-    ['shelfRow1', 'shelfRow2', 'shelfRow3'].forEach((id, r) => {
-        let html = '';
-        for (let col = 0; col < 3; col++) {
-            const n = [5, 4, 5, 3, 5, 4, 5, 5, 2][r * 3 + col];
-            html += '<span class="stack">';
-            for (let i = 0; i < n; i++) {
-                const c = spine[(i * 4 + col * 3 + r * 5) % spine.length];
-                html += `<span class="spine" style="--c:${c}; --w:${i === n - 1 && n < 5 ? 92 : 100}%"></span>`;
-            }
-            html += '</span>';
-        }
-        document.getElementById(id).innerHTML = html;
-    });
-})();
-
 // ===== Old computer =====
 let siteIndex = 0;
 const osTabs = document.getElementById('osTabs');
@@ -202,7 +184,7 @@ function openClose(view, from) {
     openView = view;
     lastFocus = document.activeElement;
     // zoom the cabin toward the object first
-    const obj = from && from.closest('.cabin') ? from : cabin.querySelector(`.obj[data-open="${view}"]`);
+    const obj = from && from.closest('.scene') ? from : cabin.querySelector(`.hot[data-open="${view}"]`);
     if (obj && !reduce) {
         const c = cabin.getBoundingClientRect(), o = obj.getBoundingClientRect();
         cabin.style.transformOrigin = `${((o.left + o.width / 2 - c.left) / c.width) * 100}% ${((o.top + o.height / 2 - c.top) / c.height) * 100}%`;
@@ -239,45 +221,36 @@ document.addEventListener('keydown', (e) => {
 const fromHash = location.hash.slice(1);
 if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
 
-// ===== Porthole: the sea outside, rocking a little =====
+// ===== Porthole: stars twinkle and the drawn lighthouse turns its light =====
 (function porthole() {
     const cv = document.getElementById('portholeSky');
+    if (!cv) return;
     const ctx = cv.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const stars = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random() * 0.55, r: 0.3 + Math.random() * 0.9, t: Math.random() * 6 }));
+    const LX = 0.775, LY = 0.42; // where the drawn lighthouse lamp is, inside the glass
+    const stars = Array.from({ length: 26 }, () => ({ x: 0.15 + Math.random() * 0.7, y: 0.1 + Math.random() * 0.38, r: 0.4 + Math.random() * 0.8, t: Math.random() * 6, s: 0.6 + Math.random() * 1.4 }));
     function size() { const r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; }
     window.addEventListener('resize', size); size();
-    function hex(c) { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; }
     function frame() {
         const w = cv.width, h = cv.height, t = performance.now() / 1000;
-        const pal = getSkyPalette();
-        ctx.save();
         ctx.clearRect(0, 0, w, h);
-        ctx.translate(w / 2, h / 2);
-        ctx.rotate(reduce ? 0 : Math.sin(t * 0.55) * 0.05);
-        ctx.translate(-w / 2, -h / 2);
-        const hz = h * (0.62 + (reduce ? 0 : Math.sin(t * 0.4) * 0.025));
-        const g = ctx.createLinearGradient(0, -h * 0.2, 0, hz);
-        g.addColorStop(0, hex(pal.sky[0])); g.addColorStop(0.6, hex(pal.sky[1])); g.addColorStop(1, hex(pal.sky[2]));
-        ctx.fillStyle = g; ctx.fillRect(-w, -h, w * 3, hz + h);
         for (const s of stars) {
-            const a = (0.4 + 0.6 * Math.abs(Math.sin(t * 0.8 + s.t))) * Math.max(0.25, pal.stars);
-            ctx.fillStyle = `rgba(235,240,255,${a})`;
-            ctx.beginPath(); ctx.arc(s.x * w, s.y * hz, s.r * dpr, 0, 7); ctx.fill();
+            const a = Math.pow(Math.max(0, Math.sin(t * s.s + s.t)), 4) * 0.9;
+            ctx.fillStyle = `rgba(240,240,255,${a})`;
+            ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r * dpr * (w / 300), 0, 7); ctx.fill();
         }
-        ctx.fillStyle = hex(pal.ocean); ctx.fillRect(-w, hz, w * 3, h * 2);
-        ctx.strokeStyle = 'rgba(120,150,185,0.18)'; ctx.lineWidth = dpr;
-        for (let k = 1; k < 4; k++) { const y = hz + k * (h - hz) / 4; ctx.beginPath(); for (let x = -w; x < w * 2; x += 6) ctx.lineTo(x, y + Math.sin(x / (14 * dpr) + t * 1.3 + k) * dpr * 1.3); ctx.stroke(); }
-        // the lighthouse, far off
-        const lx = w * 0.72, lh = h * 0.14;
-        ctx.fillStyle = '#0B1018';
-        ctx.fillRect(lx - 1.4 * dpr, hz - lh, 2.8 * dpr, lh);
-        ctx.beginPath(); ctx.ellipse(lx, hz, 9 * dpr, 2 * dpr, 0, Math.PI, 0); ctx.fill();
-        const turn = Math.pow(Math.max(0, Math.cos(t * 0.7)), 6);
-        const gl = ctx.createRadialGradient(lx, hz - lh, 0, lx, hz - lh, (6 + turn * 14) * dpr);
-        gl.addColorStop(0, `rgba(232,200,112,${0.5 + turn * 0.5})`); gl.addColorStop(1, 'rgba(232,200,112,0)');
-        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(lx, hz - lh, (6 + turn * 14) * dpr, 0, 7); ctx.fill();
-        ctx.restore();
+        const turn = reduce ? 0.5 : Math.pow(Math.max(0, Math.cos(t * 0.7)), 6);
+        const lx = LX * w, ly = LY * h, rad = (0.04 + turn * 0.12) * w;
+        const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, rad);
+        g.addColorStop(0, `rgba(255,220,140,${0.35 + turn * 0.6})`); g.addColorStop(1, 'rgba(255,220,140,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, rad, 0, 7); ctx.fill();
+        // its sweep across the water
+        if (turn > 0.05) {
+            const bg = ctx.createLinearGradient(lx, ly, lx - w * 0.6, ly + h * 0.1);
+            bg.addColorStop(0, `rgba(255,220,150,${turn * 0.25})`); bg.addColorStop(1, 'rgba(255,220,150,0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - w * 0.7, ly - h * 0.06); ctx.lineTo(lx - w * 0.7, ly + h * 0.12); ctx.closePath(); ctx.fill();
+        }
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -299,12 +272,12 @@ if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
         x += (tx - x) * 0.18; y += (ty - y) * 0.18;
         const t = performance.now() / 1000;
         const flicker = 1 + Math.sin(t * 7.3) * 0.012 + Math.sin(t * 13.1) * 0.008;
-        const lamp = document.querySelector('.lamp-bulb')?.getBoundingClientRect();
+        const lamp = document.querySelector('.scene-lamp')?.getBoundingClientRect();
         dark.style.setProperty('--mx', x + 'px');
         dark.style.setProperty('--my', y + 'px');
         dark.style.setProperty('--r', (touch ? 0 : 340 * flicker) + 'px');
-        const scr = document.querySelector('.crt-screen')?.getBoundingClientRect();
-        const ph = document.querySelector('.porthole')?.getBoundingClientRect();
+        const scr = document.querySelector('.scene-screen')?.getBoundingClientRect();
+        const ph = document.querySelector('.scene-porthole')?.getBoundingClientRect();
         if (scr) { dark.style.setProperty('--cx', (scr.left + scr.width / 2) + 'px'); dark.style.setProperty('--cy', (scr.top + scr.height / 2) + 'px'); }
         if (ph) { dark.style.setProperty('--px', (ph.left + ph.width / 2) + 'px'); dark.style.setProperty('--py', (ph.top + ph.height / 2) + 'px'); }
         if (lamp) {
