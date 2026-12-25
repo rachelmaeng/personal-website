@@ -283,3 +283,9 @@ if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
     }
     requestAnimationFrame(frame);
 })();
+
+// Phones: start the swipeable cabin centered on the computer
+(function centerCabin() {
+    const wrap = document.getElementById('cabinWrap');
+    if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
+})();

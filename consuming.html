@@ -10,9 +10,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=La+Belle+Aurore&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="pages.css?v=3">
     <link rel="stylesheet" href="consuming.css?v=2">
-    <link rel="stylesheet" href="cabin.css?v=2">
+    <link rel="stylesheet" href="cabin.css?v=4">
 </head>
 <body class="cabin-page">
+    <div class="room" aria-hidden="true"><span class="room-wall"></span><span class="room-beam"></span><span class="room-desk"><span class="drawer d1"></span><span class="drawer d2"></span></span><span class="room-vignette"></span></div>
     <div class="copy-feedback" id="copyFeedback">email copied</div>
 
     <header class="site-header">
@@ -26,16 +27,12 @@
     </header>
 
     <main class="content-page cabin-main">
-        <div class="page-header">
-            <h1 class="page-title">Consuming</h1>
-            <p class="page-description">come aboard, click around</p>
-        </div>
+        <h1 class="visually-hidden">Consuming</h1>
 
         <!-- The cabin: every object opens something -->
-        <div class="cabin-wrap">
+        <div class="cabin-wrap" id="cabinWrap">
             <div class="cabin" id="cabin">
-                <div class="wall"></div>
-                <div class="beam"></div>
+                <span class="lamp-glow" aria-hidden="true"></span>
 
                 <!-- Porthole with the sea outside -->
                 <div class="porthole" aria-hidden="true">
@@ -63,8 +60,6 @@
                     <span class="tag">films</span>
                 </button>
 
-                <!-- Desk -->
-                <div class="desk"><span class="desk-top"></span><span class="desk-front"></span></div>
 
                 <!-- Tape deck on the desk (also music) -->
                 <button class="obj mini-deck" data-open="music" aria-label="Open the tape deck (music)" tabindex="-1">
@@ -98,6 +93,8 @@
                 <div class="mug" aria-hidden="true"><span class="steam"></span><span class="steam s2"></span></div>
             </div>
         </div>
+
+        <p class="swipe-hint">swipe to look around</p>
 
         <!-- Same things as plain links, for keyboards and small screens -->
         <nav class="cabin-index" aria-label="Open">
@@ -187,6 +184,6 @@
 
     <script src="sky-extras.js?v=3"></script>
     <script src="site.js?v=1"></script>
-    <script src="consuming.js?v=2"></script>
+    <script src="consuming.js?v=3"></script>
 </body>
 </html>
