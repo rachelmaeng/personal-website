@@ -91,15 +91,22 @@ body.cabin-page::before { /* warm room light spilling past the cabin */
     position: absolute;
     left: 50%;
     white-space: nowrap;
-    font-size: 2.1cqw;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.25cqw;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 0.25cqw 0.8cqw;
+    border-radius: 99px;
+    background: rgba(20, 13, 8, 0.55);
+    border: 1px solid rgba(255, 225, 180, 0.18);
     color: #F3E6C8;
     text-shadow: 0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.8);
-    transform: translateX(-50%) rotate(-3deg);
-    opacity: 0.75;
+    transform: translateX(-50%);
+    opacity: 0.8;
     transition: opacity 0.3s ease, transform 0.3s ease;
     pointer-events: none;
 }
-.obj:hover .tag, .obj:focus-visible .tag { opacity: 1; transform: translateX(-50%) rotate(-3deg) translateY(-0.3cqw); }
+.obj:hover .tag, .obj:focus-visible .tag { opacity: 1; transform: translateX(-50%) translateY(-0.3cqw); }
 
 /* Cassette shelf */
 .shelf { left: 4%; top: 13%; width: 27%; height: 40%; }
@@ -294,7 +301,7 @@ body.cabin-page::before { /* warm room light spilling past the cabin */
     transform-origin: bottom;
     display: flex; align-items: center; justify-content: center;
 }
-.book-title { font-size: 2.4cqw; color: #E8C870; text-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.5); }
+.book-title { font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.08em; font-size: 1.2cqw; color: #E8C870; text-shadow: 0 0.1cqw 0 rgba(0, 0, 0, 0.5); }
 .book .tag { top: 115%; }
 
 /* Mug */
@@ -308,12 +315,12 @@ body.cabin-page::before { /* warm room light spilling past the cabin */
 .cabin-index { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1.4rem; }
 .cabin-index button {
     background: none; border: none;
-    font-family: 'La Belle Aurore', cursive;
-    font-size: 1.3rem;
-    color: #CFC3A8;
-    transition: color 0.2s ease, transform 0.2s ease;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--text-3);
+    transition: color 0.2s ease;
 }
-.cabin-index button:hover { color: var(--accent); transform: rotate(-3deg); }
+.cabin-index button:hover { color: var(--text); }
 
 /* ===== Close-up viewer ===== */
 .viewer { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
@@ -331,7 +338,7 @@ body.cabin-page::before { /* warm room light spilling past the cabin */
 }
 .viewer.show .viewer-backdrop { opacity: 1; }
 .viewer.show .viewer-panel { opacity: 1; transform: none; }
-.viewer-title { text-align: center; font-size: 1.7rem; font-weight: 400; color: #F3E6C8; margin-bottom: 1rem; transform: rotate(-2deg); }
+.viewer-title { text-align: center; font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 500; color: #E4D9C2; margin-bottom: 1.2rem; }
 .viewer-close {
     position: sticky; top: 0; float: right;
     width: 36px; height: 36px; border-radius: 50%;
