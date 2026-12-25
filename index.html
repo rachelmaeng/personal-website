@@ -261,7 +261,12 @@
     </main>
 
     <script src="sky-extras.js?v=2"></script>
-    <script src="home-pastel.js?v=2"></script>
+    <script src="living.js?v=1"></script>
+    <script>
+        livingDrawing({ src: `art/home-${drawingTime()}.jpg`, w: 1460, h: 950, horizon: 576,
+            lantern: [537, 337], lanternGlow: 34, beam: true, moon: drawingTime() === 'night' ? [1270, 93, 55] : null,
+            boat: [100, 500, 130, 150], chimney: [452, 448], starVis: drawingTime() === 'night' ? 1 : 0.5 });
+    </script>
     <script>
         function copyEmail(event) {
             const email = 'rachelmaeng03@gmail.com';
