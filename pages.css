@@ -423,3 +423,5 @@ body { background: #0E1730; }
     background: radial-gradient(70% 60% at 50% 35%, rgba(6, 10, 24, 0.55), transparent 80%);
     filter: blur(10px);
 }
+
+.inner-art img { filter: saturate(0.62) brightness(0.8) contrast(1.06) sepia(0.12); }

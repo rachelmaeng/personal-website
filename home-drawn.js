@@ -34,15 +34,17 @@
         else if (h < 16.5) day = 1;
         else if (h < 18.5) { day = 1 - ramp(16.5, 18.5); dusk = ramp(16.5, 18.5); }
         else { dusk = 1 - ramp(18.5, 21); night = ramp(18.5, 21); }
-        return { night, dusk, day };
+        // she likes the sky to stay deep and darkish even by day: the bright day drawing only tints it
+        return { night: night + day * 0.7, dusk, day: day * 0.3 };
     }
     let mood = weights(austinHour());
     function applyMood() {
         mood = weights(austinHour());
         // stack: night at the bottom, dusk and day fade in on top
         layers.night.style.opacity = 1;
-        layers.dusk.style.opacity = Math.min(1, mood.dusk + mood.day);
-        layers.day.style.opacity = mood.day / Math.max(0.001, mood.dusk + mood.day) * Math.min(1, mood.dusk + mood.day);
+        // layered so the result is exactly night*N + dusk*K + day*D
+        layers.day.style.opacity = mood.day;
+        layers.dusk.style.opacity = mood.day < 1 ? mood.dusk / (1 - mood.day) : 0;
         
     }
     applyMood();

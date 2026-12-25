@@ -5,7 +5,7 @@
     stage.className = 'inner-art';
     stage.setAttribute('aria-hidden', 'true');
     const h = austinHour();
-    const pick = (h >= 21 || h < 5.5) ? 'night' : (h < 8 || (h >= 17.5 && h < 21)) ? 'dusk' : 'day';
+    const pick = (h >= 21 || h < 5.5) ? 'night' : (h < 8 || (h >= 17.5 && h < 21)) ? 'dusk' : 'night';
     stage.innerHTML = `<img src="art/inner-${pick}.jpg" alt="" draggable="false"><span class="inner-scrim"></span>`;
     document.body.prepend(stage);
 
