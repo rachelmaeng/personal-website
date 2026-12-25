@@ -179,6 +179,23 @@
             .simple-nav { gap: 1.25rem; margin-bottom: 1rem; }
             .simple-nav a { font-size: 0.8rem; }
         }
+
+        /* drawn homepage */
+        .home-art { position: fixed; z-index: 0; pointer-events: none; animation: artIn 1.4s ease both; }
+        .home-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 2s ease; user-select: none; }
+        @keyframes artIn { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
+        #constellation-canvas { z-index: 1 !important; }
+        body::after { display: none; }
+        .home-content::before {
+            content: ''; position: absolute; inset: -3rem -4rem -3rem -4rem; z-index: -1;
+            background: radial-gradient(closest-side, rgba(6, 10, 24, 0.78), rgba(6, 10, 24, 0.5) 60%, transparent);
+            filter: blur(6px);
+            pointer-events: none;
+        }
+        .main-name, .tagline, .simple-nav a { text-shadow: 0 1px 10px rgba(5, 10, 25, 0.7); }
+        .tagline, .simple-nav a, .social-icon { color: #D9DFEA !important; }
+        .social-icon { opacity: 0.85; }
+        .highlight { color: #F1D58A !important; }
     </style>
 </head>
 <body>
@@ -238,8 +255,7 @@
     </main>
 
     <script src="sky-extras.js?v=2"></script>
-    <script src="effects.js?v=111"></script>
-    <script src="alive.js?v=1"></script>
+    <script src="home-drawn.js?v=1"></script>
     <script>
         function copyEmail(event) {
             const email = 'rachelmaeng03@gmail.com';

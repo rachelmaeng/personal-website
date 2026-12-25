@@ -143,3 +143,7 @@ body.cabin-page { background: #1A120B; }
     .cork-row .poster { flex: 0 0 calc((100% - 2.4rem) / 3); }
     .cork-tag { flex-basis: 100%; text-align: center; max-width: 120px; margin: 0 auto; }
 }
+
+/* no stray cursor on the screen, no dashed box around things after closing a close-up */
+.scene-screen .cursor { display: none; }
+.hot:focus-visible { outline: none; }
