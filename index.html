@@ -192,13 +192,14 @@
         @keyframes artIn { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: none; } }
         #constellation-canvas { z-index: 1 !important; }
         body::after { display: none; }
-        .home-content::before {
+        .home-content::before { display: none; }
+        .home-content-old::before {
             content: ''; position: absolute; inset: -3rem -4rem -3rem -4rem; z-index: -1;
             background: radial-gradient(closest-side, rgba(6, 10, 24, 0.78), rgba(6, 10, 24, 0.5) 60%, transparent);
             filter: blur(6px);
             pointer-events: none;
         }
-        .main-name, .tagline, .simple-nav a { text-shadow: 0 1px 10px rgba(5, 10, 25, 0.7); }
+        .main-name, .tagline, .simple-nav a { text-shadow: 0 1px 3px rgba(5, 10, 25, 0.6), 0 0 14px rgba(5, 10, 25, 0.35); }
         .tagline, .simple-nav a, .social-icon { color: #D9DFEA !important; }
         .social-icon { opacity: 0.85; }
         .highlight { color: #F1D58A !important; }

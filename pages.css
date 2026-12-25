@@ -444,3 +444,6 @@ body { background: #0E1730; }
 .page-head { font-size: 1.05rem; font-weight: 500; transform: none; }
 .recipe-index .hand { font-size: 0.95rem; }
 .content-section .signature { display: none; }
+
+/* no dark box behind the text column */
+.content-page::before { display: none; }
