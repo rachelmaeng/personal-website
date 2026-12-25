@@ -587,3 +587,70 @@ body.cabin-page::before { display: none; }
 }
 .swipe-hint { display: none; position: fixed; left: 0; right: 0; z-index: 2; bottom: calc(var(--sb) * 0.72); text-align: center; font-size: 0.75rem; color: rgba(243, 230, 200, 0.45); }
 @media (max-width: 760px) { .swipe-hint { display: block; } }
+
+/* ===== 12/25 pass: no labels, dark room lit by the cursor ===== */
+.tag, .viewer-title, .hint { display: none !important; }
+.viewer-close { margin-bottom: 0.5rem; }
+
+/* Recipe book: a closed book lying on the desk, seen from the front */
+.book { left: 69%; top: 61.5%; width: 17%; height: 9%; }
+.book-cover {
+    position: absolute; left: 0; right: 0; top: 0; height: 62%;
+    transform: none;
+    border-radius: 0.3cqw 0.3cqw 0 0;
+    clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
+    background:
+        radial-gradient(70% 140% at 30% 0%, rgba(255, 200, 140, 0.22), transparent 70%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 4%, transparent 4%),
+        #7A2B27;
+}
+.book-title { font-size: 1.05cqw; opacity: 0.85; }
+.book-edge {
+    position: absolute; left: 0; right: 0; top: 62%; bottom: 0;
+    border-radius: 0 0 0.3cqw 0.3cqw;
+    background:
+        linear-gradient(180deg, #E9E0C9 0 70%, #6A2420 70%),
+        #E9E0C9;
+    box-shadow: inset 0 1px 0 rgba(0,0,0,0.2), 0 0.8cqw 1.2cqw rgba(0, 0, 0, 0.5);
+    background-image:
+        linear-gradient(180deg, transparent 0 70%, #6A2420 70%),
+        repeating-linear-gradient(180deg, #EFE7D2 0 0.18cqw, #D8CCAE 0.18cqw 0.26cqw);
+}
+.book-pages { display: none; }
+
+/* the dark: everything outside the cursor's light and the lamp's pool */
+.darkness {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: rgba(6, 4, 3, 0.84);
+    -webkit-mask-image:
+        radial-gradient(circle var(--r, 340px) at var(--mx, 50%) var(--my, 55%), transparent 0, rgba(0,0,0,0.35) 45%, #000 100%),
+        radial-gradient(circle 30vmin at var(--lx, 31%) var(--ly, 55%), transparent 0, rgba(0,0,0,0.4) 50%, #000 100%),
+        radial-gradient(circle 16vmin at var(--cx, 50%) var(--cy, 50%), rgba(0,0,0,0.25) 0, #000 100%),
+        radial-gradient(circle 12vmin at var(--px, 48%) var(--py, 32%), rgba(0,0,0,0.2) 0, #000 100%);
+    -webkit-mask-composite: source-in;
+            mask-image:
+        radial-gradient(circle var(--r, 340px) at var(--mx, 50%) var(--my, 55%), transparent 0, rgba(0,0,0,0.35) 45%, #000 100%),
+        radial-gradient(circle 30vmin at var(--lx, 31%) var(--ly, 55%), transparent 0, rgba(0,0,0,0.4) 50%, #000 100%),
+        radial-gradient(circle 16vmin at var(--cx, 50%) var(--cy, 50%), rgba(0,0,0,0.25) 0, #000 100%),
+        radial-gradient(circle 12vmin at var(--px, 48%) var(--py, 32%), rgba(0,0,0,0.2) 0, #000 100%);
+            mask-composite: intersect;
+    transition: opacity 0.4s ease;
+}
+.cabin-page:has(.cabin.zoom) .darkness { opacity: 0; }
+.grain {
+    position: fixed; inset: -50%; z-index: 4; pointer-events: none;
+    opacity: 0.09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain 0.9s steps(4) infinite;
+}
+@keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } }
+.cabin { filter: saturate(0.82) contrast(1.05); }
+.cabin-page .site-header, .cabin-page .site-footer, .cabin-index { z-index: 5; }
+/* objects pick up warm light when you point at them */
+.obj:hover, .obj:focus-visible { transform: none; filter: brightness(1.18) drop-shadow(0 0 1.6cqw rgba(255, 190, 110, 0.3)); }
+
+@media (hover: none) {
+    .darkness { background: rgba(6, 4, 3, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+.viewer .tape-rack { margin-top: 2rem; }

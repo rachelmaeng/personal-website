@@ -209,7 +209,6 @@ function openClose(view, from) {
         cabin.classList.add('zoom');
     }
     setTimeout(() => {
-        document.getElementById('viewerTitle').textContent = TITLES[view];
         viewer.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
         viewer.hidden = false;
         requestAnimationFrame(() => viewer.classList.add('show'));
@@ -288,4 +287,31 @@ if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
 (function centerCabin() {
     const wrap = document.getElementById('cabinWrap');
     if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
+})();
+
+// The room is dark: the cursor carries a warm light, and the lamp keeps a small pool lit
+(function lantern() {
+    const dark = document.getElementById('darkness');
+    let x = innerWidth * 0.5, y = innerHeight * 0.55, tx = x, ty = y;
+    const touch = matchMedia('(hover: none)').matches;
+    addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });
+    function frame() {
+        x += (tx - x) * 0.18; y += (ty - y) * 0.18;
+        const t = performance.now() / 1000;
+        const flicker = 1 + Math.sin(t * 7.3) * 0.012 + Math.sin(t * 13.1) * 0.008;
+        const lamp = document.querySelector('.lamp-bulb')?.getBoundingClientRect();
+        dark.style.setProperty('--mx', x + 'px');
+        dark.style.setProperty('--my', y + 'px');
+        dark.style.setProperty('--r', (touch ? 0 : 340 * flicker) + 'px');
+        const scr = document.querySelector('.crt-screen')?.getBoundingClientRect();
+        const ph = document.querySelector('.porthole')?.getBoundingClientRect();
+        if (scr) { dark.style.setProperty('--cx', (scr.left + scr.width / 2) + 'px'); dark.style.setProperty('--cy', (scr.top + scr.height / 2) + 'px'); }
+        if (ph) { dark.style.setProperty('--px', (ph.left + ph.width / 2) + 'px'); dark.style.setProperty('--py', (ph.top + ph.height / 2) + 'px'); }
+        if (lamp) {
+            dark.style.setProperty('--lx', (lamp.left + lamp.width / 2) + 'px');
+            dark.style.setProperty('--ly', (lamp.top + lamp.height / 2) + 'px');
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
 })();

@@ -9,11 +9,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=La+Belle+Aurore&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="pages.css?v=3">
-    <link rel="stylesheet" href="consuming.css?v=2">
-    <link rel="stylesheet" href="cabin.css?v=4">
+    <link rel="stylesheet" href="consuming.css?v=3">
+    <link rel="stylesheet" href="cabin.css?v=5">
 </head>
 <body class="cabin-page">
     <div class="room" aria-hidden="true"><span class="room-wall"></span><span class="room-beam"></span><span class="room-desk"><span class="drawer d1"></span><span class="drawer d2"></span></span><span class="room-vignette"></span></div>
+    <div class="darkness" id="darkness" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
     <div class="copy-feedback" id="copyFeedback">email copied</div>
 
     <header class="site-header">
@@ -49,7 +51,6 @@
                         <span class="shelf-row" id="shelfRow2"></span>
                         <span class="shelf-row" id="shelfRow3"></span>
                     </span>
-                    <span class="tag">music</span>
                 </button>
 
                 <!-- Posters on the wall -->
@@ -57,7 +58,6 @@
                     <span class="wall-poster p1"><img src="https://image.tmdb.org/t/p/w185/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" alt=""></span>
                     <span class="wall-poster p2"><img src="https://image.tmdb.org/t/p/w185/f4oZTcfGrVTXKTWg157AwikXqmP.jpg" alt=""></span>
                     <span class="wall-poster p3"><img src="https://image.tmdb.org/t/p/w185/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg" alt=""></span>
-                    <span class="tag">films</span>
                 </button>
 
 
@@ -79,14 +79,12 @@
                     </span>
                     <span class="crt-stand"></span>
                     <span class="keyboard"></span>
-                    <span class="tag">websites</span>
                 </button>
 
                 <!-- Recipe book -->
                 <button class="obj book" data-open="recipes" aria-label="Open the recipe book">
                     <span class="book-cover"><span class="book-title">recipes</span></span>
-                    <span class="book-pages"></span>
-                    <span class="tag">recipes</span>
+                    <span class="book-edge"></span>
                 </button>
 
                 <!-- Mug -->
@@ -108,9 +106,8 @@
     <!-- Close-ups -->
     <div class="viewer" id="viewer" hidden>
         <div class="viewer-backdrop" data-close></div>
-        <div class="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+        <div class="viewer-panel" role="dialog" aria-modal="true" aria-label="Close-up">
             <button class="viewer-close" data-close aria-label="Close">&times;</button>
-            <h2 class="viewer-title" id="viewerTitle"></h2>
 
             <!-- MUSIC -->
             <section class="view" data-view="music">
@@ -131,7 +128,6 @@
                         <button class="key" onclick="tapeStep(1)" aria-label="Next song">&#9197;</button>
                     </div>
                 </div>
-                <p class="hint hand">pick a tape</p>
                 <div class="tape-rack" id="tapeRack"></div>
             </section>
 
@@ -184,6 +180,6 @@
 
     <script src="sky-extras.js?v=3"></script>
     <script src="site.js?v=1"></script>
-    <script src="consuming.js?v=3"></script>
+    <script src="consuming.js?v=4"></script>
 </body>
 </html>
