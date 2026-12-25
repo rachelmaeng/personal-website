@@ -109,7 +109,7 @@ function livingDrawing(o) {
                 const x = X(o.chimney[0] + Math.sin(age * 0.8) * 4 + age * 6 * p.drift), y = Y(o.chimney[1] - age * 13);
                 const r = (3 + k * 14) * s;
                 const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-                g.addColorStop(0, `rgba(215, 215, 220, ${(1 - k) * 0.22})`); g.addColorStop(1, 'rgba(215,215,220,0)');
+                g.addColorStop(0, `rgba(220, 220, 228, ${(1 - k) * 0.32})`); g.addColorStop(1, 'rgba(215,215,220,0)');
                 ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
             }
         }
