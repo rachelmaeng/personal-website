@@ -1,4 +1,4 @@
-// Consuming: tape deck for music, corkboard for films, simple tabs.
+// Consuming: a boat cabin. Each object opens a close-up: tape deck, corkboard, old computer, recipe book.
 
 const SONGS = [
     ["Knockin' on Heaven's Door", "Guns N' Roses", "https://open.spotify.com/track/4JiEyzf0Md7KEFFGWDDdCr", "https://i.scdn.co/image/ab67616d00001e0292d21aef6c0d288cc4c05973"],
@@ -35,12 +35,6 @@ const FILMS = {
 const LABELS = ['#E9DFC8', '#D9C3B0', '#C9D3C4', '#E3CFA4', '#CDD4DE', '#E6C9C3', '#D8D0E2', '#E9DFC8'];
 
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-
-// ===== Tabs =====
-function switchMainTab(tab) {
-    document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t.getAttribute('onclick').includes(`'${tab}'`)));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `${tab}-tab`));
-}
 
 // ===== Tape deck =====
 let current = -1;
@@ -101,3 +95,191 @@ function showBoard(which) {
         </div>`;
 }
 showBoard('favorites');
+
+const SITES = [
+    ["17776", "sbnation.com", "https://www.sbnation.com/a/17776-football", "Jon Bois's story about what football looks like in the year 17776."],
+    ["Spielberg OCR", "spielberg-ocr.com", "https://spielberg-ocr.com/index.html", "Catch Me If You Can, read through a machine."],
+    ["Superbabies", "lesswrong.com", "https://www.lesswrong.com/posts/2uJsiQqHTjePTRqi4/superbabies-putting-the-pieces-together", "An essay on gene editing and embryo selection: putting the pieces together."],
+    ["Meaningness", "meaningness.com", "https://meaningness.com/", "David Chapman's hypertext book about meaning."],
+    ["Getting to Philosophy", "wikipedia.org", "https://en.wikipedia.org/wiki/Wikipedia:Getting_to_Philosophy", "Keep clicking the first link on any Wikipedia page and you end up at Philosophy."],
+    ["Brutalist Websites", "brutalistwebsites.com", "https://brutalistwebsites.com/", "A gallery of raw, rough websites."],
+    ["Cameron's World", "cameronsworld.net", "https://www.cameronsworld.net/", "A collage of old GeoCities pages."],
+    ["Windows93", "windows93.net", "https://www.windows93.net/", "A whole fake operating system in your browser."],
+    ["Typewolf", "typewolf.com", "https://www.typewolf.com/", "Fonts in the wild, and what to pair them with."],
+    ["Stripe Press", "press.stripe.com", "https://press.stripe.com/", "Beautiful books about progress, from Stripe."],
+];
+
+const RECIPES = [
+    ["Gyudon", "Japanese beef bowl", "justonecookbook.com", "https://www.justonecookbook.com/gyudon/"],
+    ["LA Galbi", "Korean short ribs", "koreanbapsang.com", "https://www.koreanbapsang.com/la-galbi-korean-bbq-short-ribs/"],
+    ["Chicken Shawarma", "", "themediterraneandish.com", "https://www.themediterraneandish.com/chicken-shawarma-recipe/"],
+    ["Banana Loaf Cake", "", "allrecipes.com", "https://www.allrecipes.com/recipe/20144/banana-banana-bread/"],
+    ["Cream Puffs", "homemade", "sugarspunrun.com", "https://sugarspunrun.com/cream-puffs/"],
+];
+
+// ===== Shelf: cassette spines stacked in cubbies =====
+(function fillShelf() {
+    const spine = ['#C8553D', '#E3CFA4', '#4F7CAC', '#7FA37A', '#D98AA0', '#E9DFC8', '#8C6BAE', '#D6A05A', '#5A6B7C', '#B7C4CC', '#2E2E33'];
+    ['shelfRow1', 'shelfRow2', 'shelfRow3'].forEach((id, r) => {
+        let html = '';
+        for (let col = 0; col < 3; col++) {
+            const n = [5, 4, 5, 3, 5, 4, 5, 5, 2][r * 3 + col];
+            html += '<span class="stack">';
+            for (let i = 0; i < n; i++) {
+                const c = spine[(i * 4 + col * 3 + r * 5) % spine.length];
+                html += `<span class="spine" style="--c:${c}; --w:${i === n - 1 && n < 5 ? 92 : 100}%"></span>`;
+            }
+            html += '</span>';
+        }
+        document.getElementById(id).innerHTML = html;
+    });
+})();
+
+// ===== Old computer =====
+let siteIndex = 0;
+const osTabs = document.getElementById('osTabs');
+osTabs.innerHTML = SITES.map((s, i) => `<button class="os-tab" role="tab" data-i="${i}">${esc(s[0])}</button>`).join('');
+osTabs.addEventListener('click', (e) => { const t = e.target.closest('.os-tab'); if (t) showSite(+t.dataset.i); });
+function showSite(i) {
+    siteIndex = (i + SITES.length) % SITES.length;
+    const [name, domain, url, blurb] = SITES[siteIndex];
+    osTabs.querySelectorAll('.os-tab').forEach((t, k) => {
+        t.classList.toggle('active', k === siteIndex);
+        t.setAttribute('aria-selected', k === siteIndex);
+    });
+    osTabs.querySelector('.os-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.getElementById('osPage').innerHTML = `
+        <p class="os-url">&gt; http://${esc(domain)}</p>
+        <h3 class="os-name">${esc(name)}</h3>
+        <p class="os-blurb">${esc(blurb)}</p>
+        <a class="os-go" href="${url}" target="_blank" rel="noopener">[ open in a new tab ]</a>
+        <p class="os-foot">&larr; &rarr; to switch tabs</p>`;
+}
+showSite(0);
+(function osClock() {
+    const el = document.getElementById('osClock');
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
+    const tick = () => { el.textContent = fmt.format(new Date()); };
+    tick(); setInterval(tick, 15000);
+})();
+
+// ===== Recipe book =====
+let recipeIndex = 0;
+const indexEl = document.getElementById('recipeIndex');
+indexEl.innerHTML = RECIPES.map((r, i) => `<li><button data-i="${i}"><span class="hand">${esc(r[0])}</span><span class="dots"></span><span class="pg">${i + 1}</span></button></li>`).join('');
+indexEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showRecipe(+b.dataset.i); });
+function showRecipe(i) {
+    recipeIndex = i;
+    const [name, sub, domain, url] = RECIPES[i];
+    indexEl.querySelectorAll('button').forEach((b, k) => b.classList.toggle('active', k === i));
+    const page = document.getElementById('recipePage');
+    page.classList.remove('flip');
+    void page.offsetWidth;
+    page.innerHTML = `
+        <p class="page-num">${i + 1}</p>
+        <h3 class="recipe-name hand">${esc(name)}</h3>
+        ${sub ? `<p class="recipe-sub">${esc(sub)}</p>` : ''}
+        <span class="recipe-rule"></span>
+        <p class="recipe-from">from ${esc(domain)}</p>
+        <a class="recipe-go" href="${url}" target="_blank" rel="noopener">read the recipe &#8599;</a>
+        <div class="page-turn">
+            <button onclick="showRecipe(${(i - 1 + RECIPES.length) % RECIPES.length})" aria-label="Previous recipe">&larr;</button>
+            <button onclick="showRecipe(${(i + 1) % RECIPES.length})" aria-label="Next recipe">&rarr;</button>
+        </div>`;
+    page.classList.add('flip');
+}
+showRecipe(0);
+
+// ===== Opening and closing close-ups =====
+const TITLES = { music: 'on the tape deck', films: 'on the wall', websites: 'open tabs', recipes: 'the recipe book' };
+const viewer = document.getElementById('viewer');
+const cabin = document.getElementById('cabin');
+let openView = null, lastFocus = null;
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function openClose(view, from) {
+    if (openView) return;
+    openView = view;
+    lastFocus = document.activeElement;
+    // zoom the cabin toward the object first
+    const obj = from && from.closest('.cabin') ? from : cabin.querySelector(`.obj[data-open="${view}"]`);
+    if (obj && !reduce) {
+        const c = cabin.getBoundingClientRect(), o = obj.getBoundingClientRect();
+        cabin.style.transformOrigin = `${((o.left + o.width / 2 - c.left) / c.width) * 100}% ${((o.top + o.height / 2 - c.top) / c.height) * 100}%`;
+        cabin.classList.add('zoom');
+    }
+    setTimeout(() => {
+        document.getElementById('viewerTitle').textContent = TITLES[view];
+        viewer.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === view));
+        viewer.hidden = false;
+        requestAnimationFrame(() => viewer.classList.add('show'));
+        document.body.classList.add('viewing');
+        viewer.querySelector('.viewer-close').focus({ preventScroll: true });
+        history.replaceState(null, '', '#' + view);
+    }, reduce ? 0 : 380);
+}
+function closeView() {
+    if (!openView) return;
+    viewer.classList.remove('show');
+    cabin.classList.remove('zoom');
+    document.body.classList.remove('viewing');
+    setTimeout(() => { viewer.hidden = true; }, reduce ? 0 : 300);
+    openView = null;
+    history.replaceState(null, '', location.pathname + location.search);
+    lastFocus?.focus?.({ preventScroll: true });
+}
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openClose(b.dataset.open, b)));
+viewer.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeView));
+document.addEventListener('keydown', (e) => {
+    if (!openView) return;
+    if (e.key === 'Escape') closeView();
+    if (openView === 'websites' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) showSite(siteIndex + (e.key === 'ArrowRight' ? 1 : -1));
+    if (openView === 'music' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) tapeStep(e.key === 'ArrowRight' ? 1 : -1);
+    if (openView === 'recipes' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) showRecipe((recipeIndex + (e.key === 'ArrowRight' ? 1 : -1) + RECIPES.length) % RECIPES.length);
+});
+const fromHash = location.hash.slice(1);
+if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
+
+// ===== Porthole: the sea outside, rocking a little =====
+(function porthole() {
+    const cv = document.getElementById('portholeSky');
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const stars = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random() * 0.55, r: 0.3 + Math.random() * 0.9, t: Math.random() * 6 }));
+    function size() { const r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; }
+    window.addEventListener('resize', size); size();
+    function hex(c) { const m = String(c).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('') : c; }
+    function frame() {
+        const w = cv.width, h = cv.height, t = performance.now() / 1000;
+        const pal = getSkyPalette();
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(reduce ? 0 : Math.sin(t * 0.55) * 0.05);
+        ctx.translate(-w / 2, -h / 2);
+        const hz = h * (0.62 + (reduce ? 0 : Math.sin(t * 0.4) * 0.025));
+        const g = ctx.createLinearGradient(0, -h * 0.2, 0, hz);
+        g.addColorStop(0, hex(pal.sky[0])); g.addColorStop(0.6, hex(pal.sky[1])); g.addColorStop(1, hex(pal.sky[2]));
+        ctx.fillStyle = g; ctx.fillRect(-w, -h, w * 3, hz + h);
+        for (const s of stars) {
+            const a = (0.4 + 0.6 * Math.abs(Math.sin(t * 0.8 + s.t))) * Math.max(0.25, pal.stars);
+            ctx.fillStyle = `rgba(235,240,255,${a})`;
+            ctx.beginPath(); ctx.arc(s.x * w, s.y * hz, s.r * dpr, 0, 7); ctx.fill();
+        }
+        ctx.fillStyle = hex(pal.ocean); ctx.fillRect(-w, hz, w * 3, h * 2);
+        ctx.strokeStyle = 'rgba(120,150,185,0.18)'; ctx.lineWidth = dpr;
+        for (let k = 1; k < 4; k++) { const y = hz + k * (h - hz) / 4; ctx.beginPath(); for (let x = -w; x < w * 2; x += 6) ctx.lineTo(x, y + Math.sin(x / (14 * dpr) + t * 1.3 + k) * dpr * 1.3); ctx.stroke(); }
+        // the lighthouse, far off
+        const lx = w * 0.72, lh = h * 0.14;
+        ctx.fillStyle = '#0B1018';
+        ctx.fillRect(lx - 1.4 * dpr, hz - lh, 2.8 * dpr, lh);
+        ctx.beginPath(); ctx.ellipse(lx, hz, 9 * dpr, 2 * dpr, 0, Math.PI, 0); ctx.fill();
+        const turn = Math.pow(Math.max(0, Math.cos(t * 0.7)), 6);
+        const gl = ctx.createRadialGradient(lx, hz - lh, 0, lx, hz - lh, (6 + turn * 14) * dpr);
+        gl.addColorStop(0, `rgba(232,200,112,${0.5 + turn * 0.5})`); gl.addColorStop(1, 'rgba(232,200,112,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(lx, hz - lh, (6 + turn * 14) * dpr, 0, 7); ctx.fill();
+        ctx.restore();
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+})();

@@ -7,12 +7,12 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=La+Belle+Aurore&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=La+Belle+Aurore&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="pages.css?v=3">
-    <link rel="stylesheet" href="consuming.css?v=1">
+    <link rel="stylesheet" href="consuming.css?v=2">
+    <link rel="stylesheet" href="cabin.css?v=1">
 </head>
-<body>
-    <canvas id="constellation-canvas"></canvas>
+<body class="cabin-page">
     <div class="copy-feedback" id="copyFeedback">email copied</div>
 
     <header class="site-header">
@@ -25,90 +25,153 @@
         </nav>
     </header>
 
-    <main class="content-page">
+    <main class="content-page cabin-main">
         <div class="page-header">
             <h1 class="page-title">Consuming</h1>
-            <p class="page-description">what's on repeat</p>
+            <p class="page-description">come aboard, click around</p>
         </div>
 
-        <div class="tabs main-tabs">
-            <button class="tab main-tab active" onclick="switchMainTab('music')">music</button>
-            <button class="tab main-tab" onclick="switchMainTab('films')">films</button>
-            <button class="tab main-tab" onclick="switchMainTab('websites')">websites</button>
-            <button class="tab main-tab" onclick="switchMainTab('recipes')">recipes</button>
-        </div>
+        <!-- The cabin: every object opens something -->
+        <div class="cabin-wrap">
+            <div class="cabin" id="cabin">
+                <div class="wall"></div>
+                <div class="beam"></div>
 
-        <!-- MUSIC TAB: a tape deck and a row of cassettes -->
-        <div class="tab-content active" id="music-tab">
-            <div class="deck" id="deck">
-                <div class="deck-top">
-                    <span class="deck-brand">rm&#8209;1</span>
-                    <span class="deck-led" aria-hidden="true"></span>
+                <!-- Porthole with the sea outside -->
+                <div class="porthole" aria-hidden="true">
+                    <canvas id="portholeSky"></canvas>
+                    <span class="porthole-glass"></span>
+                    <span class="bolt b1"></span><span class="bolt b2"></span><span class="bolt b3"></span><span class="bolt b4"></span>
+                    <span class="bolt b5"></span><span class="bolt b6"></span><span class="bolt b7"></span><span class="bolt b8"></span>
                 </div>
-                <div class="deck-window">
-                    <div class="cassette cassette-big" id="deckTape">
-                        <div class="cassette-label">
-                            <img class="label-art" id="deckArt" alt="">
-                            <div class="label-text">
-                                <span class="label-title" id="deckTitle"></span>
-                                <span class="label-artist" id="deckArtist"></span>
+
+                <!-- Cassette shelf -->
+                <button class="obj shelf" data-open="music" aria-label="Open the cassettes (music)">
+                    <span class="shelf-box">
+                        <span class="shelf-row" id="shelfRow1"></span>
+                        <span class="shelf-row" id="shelfRow2"></span>
+                        <span class="shelf-row" id="shelfRow3"></span>
+                    </span>
+                    <span class="tag hand">music</span>
+                </button>
+
+                <!-- Posters on the wall -->
+                <button class="obj posters" data-open="films" aria-label="Open the movie posters (films)">
+                    <span class="wall-poster p1"><img src="https://image.tmdb.org/t/p/w185/3bhkrj58Vtu7enYsRolD1fZdja1.jpg" alt=""></span>
+                    <span class="wall-poster p2"><img src="https://image.tmdb.org/t/p/w185/f4oZTcfGrVTXKTWg157AwikXqmP.jpg" alt=""></span>
+                    <span class="wall-poster p3"><img src="https://image.tmdb.org/t/p/w185/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg" alt=""></span>
+                    <span class="tag hand">films</span>
+                </button>
+
+                <!-- Desk -->
+                <div class="desk"><span class="desk-top"></span><span class="desk-front"></span></div>
+
+                <!-- Tape deck on the desk (also music) -->
+                <button class="obj mini-deck" data-open="music" aria-label="Open the tape deck (music)" tabindex="-1">
+                    <span class="mini-deck-body"><span class="mini-window"><span class="mini-reel"></span><span class="mini-reel"></span></span><span class="mini-led"></span></span>
+                </button>
+
+                <!-- Lamp -->
+                <div class="lamp" aria-hidden="true">
+                    <span class="lamp-shade"></span><span class="lamp-bulb"></span><span class="lamp-arm"></span><span class="lamp-base"></span>
+                </div>
+
+                <!-- Old computer -->
+                <button class="obj computer" data-open="websites" aria-label="Open the old computer (websites)">
+                    <span class="crt">
+                        <span class="crt-screen"><span class="crt-text">websites<span class="cursor">_</span></span></span>
+                        <span class="crt-badge"></span>
+                    </span>
+                    <span class="crt-stand"></span>
+                    <span class="keyboard"></span>
+                    <span class="tag hand">websites</span>
+                </button>
+
+                <!-- Recipe book -->
+                <button class="obj book" data-open="recipes" aria-label="Open the recipe book">
+                    <span class="book-cover"><span class="book-title hand">recipes</span></span>
+                    <span class="book-pages"></span>
+                    <span class="tag hand">recipes</span>
+                </button>
+
+                <!-- Mug -->
+                <div class="mug" aria-hidden="true"><span class="steam"></span><span class="steam s2"></span></div>
+            </div>
+        </div>
+
+        <!-- Same things as plain links, for keyboards and small screens -->
+        <nav class="cabin-index" aria-label="Open">
+            <button data-open="music">music</button>
+            <button data-open="films">films</button>
+            <button data-open="websites">websites</button>
+            <button data-open="recipes">recipes</button>
+        </nav>
+    </main>
+
+    <!-- Close-ups -->
+    <div class="viewer" id="viewer" hidden>
+        <div class="viewer-backdrop" data-close></div>
+        <div class="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+            <button class="viewer-close" data-close aria-label="Close">&times;</button>
+            <h2 class="viewer-title hand" id="viewerTitle"></h2>
+
+            <!-- MUSIC -->
+            <section class="view" data-view="music">
+                <div class="deck" id="deck">
+                    <div class="deck-top"><span class="deck-brand">rm&#8209;1</span><span class="deck-led" aria-hidden="true"></span></div>
+                    <div class="deck-window">
+                        <div class="cassette cassette-big" id="deckTape">
+                            <div class="cassette-label">
+                                <img class="label-art" id="deckArt" alt="">
+                                <div class="label-text"><span class="label-title" id="deckTitle"></span><span class="label-artist" id="deckArtist"></span></div>
                             </div>
-                        </div>
-                        <div class="cassette-reels">
-                            <span class="reel"></span>
-                            <span class="tape-window"></span>
-                            <span class="reel"></span>
+                            <div class="cassette-reels"><span class="reel"></span><span class="tape-window"></span><span class="reel"></span></div>
                         </div>
                     </div>
+                    <div class="deck-keys">
+                        <button class="key" onclick="tapeStep(-1)" aria-label="Previous song">&#9198;</button>
+                        <a class="key key-wide" id="deckListen" target="_blank" rel="noopener">listen &#8599;</a>
+                        <button class="key" onclick="tapeStep(1)" aria-label="Next song">&#9197;</button>
+                    </div>
                 </div>
-                <div class="deck-keys">
-                    <button class="key" onclick="tapeStep(-1)" aria-label="Previous song">&#9198;</button>
-                    <a class="key key-wide" id="deckListen" target="_blank" rel="noopener">listen &#8599;</a>
-                    <button class="key" onclick="tapeStep(1)" aria-label="Next song">&#9197;</button>
+                <p class="hint hand">pick a tape</p>
+                <div class="tape-rack" id="tapeRack"></div>
+            </section>
+
+            <!-- FILMS -->
+            <section class="view" data-view="films">
+                <div class="sub-tabs">
+                    <button class="sub-tab active" onclick="showBoard('favorites')">favorites</button>
+                    <button class="sub-tab" onclick="showBoard('recent')">recently watched</button>
                 </div>
-            </div>
-            <p class="hint hand">pick a tape</p>
-            <div class="tape-rack" id="tapeRack"></div>
-        </div>
+                <div class="corkboard"><div class="cork-inner" id="corkBoard"></div></div>
+            </section>
 
-        <!-- FILMS TAB: posters pinned to a corkboard -->
-        <div class="tab-content" id="films-tab">
-            <div class="sub-tabs">
-                <button class="sub-tab active" onclick="showBoard('favorites')">favorites</button>
-                <button class="sub-tab" onclick="showBoard('recent')">recently watched</button>
-            </div>
-            <div class="corkboard">
-                <div class="cork-inner" id="corkBoard"></div>
-            </div>
-        </div>
+            <!-- WEBSITES -->
+            <section class="view" data-view="websites">
+                <div class="big-crt">
+                    <div class="big-screen">
+                        <div class="os-bar"><span>rachel's tabs</span><span id="osClock"></span></div>
+                        <div class="os-tabs" id="osTabs" role="tablist"></div>
+                        <div class="os-page" id="osPage"></div>
+                        <span class="scanlines" aria-hidden="true"></span>
+                    </div>
+                    <div class="big-crt-chin"><span class="power-led"></span><span class="crt-brand">maeng 95</span></div>
+                </div>
+            </section>
 
-        <!-- WEBSITES TAB -->
-        <div class="tab-content" id="websites-tab">
-            <div class="websites-list">
-                <div class="website-item"><a href="https://www.sbnation.com/a/17776-football" target="_blank" rel="noopener">17776: What football will look like in the future</a></div>
-                <div class="website-item"><a href="https://spielberg-ocr.com/index.html" target="_blank" rel="noopener">Spielberg OCR: Catch Me If You Can</a></div>
-                <div class="website-item"><a href="https://www.lesswrong.com/posts/2uJsiQqHTjePTRqi4/superbabies-putting-the-pieces-together" target="_blank" rel="noopener">Superbabies: Putting the pieces together</a></div>
-                <div class="website-item"><a href="https://meaningness.com/" target="_blank" rel="noopener">Meaningness</a></div>
-                <div class="website-item"><a href="https://en.wikipedia.org/wiki/Wikipedia:Getting_to_Philosophy" target="_blank" rel="noopener">Getting to Philosophy</a></div>
-                <div class="website-item"><a href="https://brutalistwebsites.com/" target="_blank" rel="noopener">Brutalist Websites</a></div>
-                <div class="website-item"><a href="https://www.cameronsworld.net/" target="_blank" rel="noopener">Cameron's World</a></div>
-                <div class="website-item"><a href="https://www.windows93.net/" target="_blank" rel="noopener">Windows93</a></div>
-                <div class="website-item"><a href="https://www.typewolf.com/" target="_blank" rel="noopener">Typewolf</a></div>
-                <div class="website-item"><a href="https://press.stripe.com/" target="_blank" rel="noopener">Stripe Press</a></div>
-            </div>
+            <!-- RECIPES -->
+            <section class="view" data-view="recipes">
+                <div class="open-book">
+                    <div class="page page-left">
+                        <p class="page-head hand">what I cook</p>
+                        <ol class="recipe-index" id="recipeIndex"></ol>
+                    </div>
+                    <div class="page page-right" id="recipePage"></div>
+                </div>
+            </section>
         </div>
-
-        <!-- RECIPES TAB -->
-        <div class="tab-content" id="recipes-tab">
-            <div class="websites-list">
-                <div class="website-item"><a href="https://www.justonecookbook.com/gyudon/" target="_blank" rel="noopener">Gyudon (Japanese Beef Bowl)</a></div>
-                <div class="website-item"><a href="https://www.koreanbapsang.com/la-galbi-korean-bbq-short-ribs/" target="_blank" rel="noopener">LA Galbi (Korean Short Ribs)</a></div>
-                <div class="website-item"><a href="https://www.themediterraneandish.com/chicken-shawarma-recipe/" target="_blank" rel="noopener">Chicken Shawarma</a></div>
-                <div class="website-item"><a href="https://www.allrecipes.com/recipe/20144/banana-banana-bread/" target="_blank" rel="noopener">Banana Loaf Cake</a></div>
-                <div class="website-item"><a href="https://sugarspunrun.com/cream-puffs/" target="_blank" rel="noopener">Homemade Cream Puffs</a></div>
-            </div>
-        </div>
-    </main>
+    </div>
 
     <footer class="site-footer">
         <div class="footer-content">
@@ -123,8 +186,7 @@
     </footer>
 
     <script src="sky-extras.js?v=3"></script>
-    <script src="inner-sky.js?v=1"></script>
     <script src="site.js?v=1"></script>
-    <script src="consuming.js?v=1"></script>
+    <script src="consuming.js?v=2"></script>
 </body>
 </html>
