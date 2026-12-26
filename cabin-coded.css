@@ -37,3 +37,30 @@ body.cabin-page { background: #0E1522; }
 .hot:hover::after, .hot:focus-visible::after { opacity: 1; transform: scale(1); }
 .hot:hover { filter: drop-shadow(0 0 18px rgba(255, 210, 120, 0.35)); }
 @media (max-width: 760px) { .scene { width: auto; top: 0; } }
+
+/* nav and footer sit in the same centered column as every other page */
+.cabin-page .site-header {
+    left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: calc(var(--col) + 4rem);
+    padding: 2.25rem 2rem 0;
+}
+.cabin-page .site-footer {
+    left: 50%; right: auto; transform: translateX(-50%);
+    width: 100%; max-width: calc(var(--col) + 4rem);
+    padding: 0 2rem 2.5rem;
+}
+.cabin-page .footer-content { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+
+/* hover: a thin gold outline around the thing, no blob of light */
+.hot::after {
+    inset: -6px;
+    border-radius: 10px;
+    background: none;
+    border: 1.5px solid rgba(232, 200, 112, 0.85);
+    box-shadow: 0 0 10px rgba(232, 200, 112, 0.35), inset 0 0 10px rgba(232, 200, 112, 0.15);
+    mix-blend-mode: normal;
+    transform: none;
+}
+.hot:hover::after, .hot:focus-visible::after { transform: none; }
+.hot:hover { filter: none; }
+.hot-posters::after { inset: -10px; }
