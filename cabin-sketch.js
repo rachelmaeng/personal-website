@@ -15,13 +15,20 @@
         'https://image.tmdb.org/t/p/w185/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg',
     ].map((src) => { const i = new Image(); i.src = src; i.onload = () => { built = false; }; return i; });
 
-    let k = 1, W = 0, H = 0, paperCv, inkCv, built = false, colorCv = null;
+    let k = 1, ox = 0, oy = 0, X0 = 0, X1 = 1600, Y1 = 1000, W = 0, H = 0, paperCv, inkCv, built = false, colorCv = null;
     const PORT = { x: 800, y: 250, r: 135 };
     const CANDLE = { x: 520, base: 698 };
 
     function size() {
         const r = scene.getBoundingClientRect();
-        W = r.width; H = r.height; k = W / L.w;
+        W = r.width; H = r.height;
+        // fit the whole wall between the nav and the footer, then let the wall and desk run to every edge
+        const top = W < 760 ? 70 : 64, bottom = W < 760 ? 40 : 30;
+        k = Math.min(W / L.w, (H - top - bottom) / L.h);
+        ox = (W - L.w * k) / 2; oy = top + (H - top - bottom - L.h * k) / 2 - 40 * k;
+        X0 = -ox / k - 20; X1 = (W - ox) / k + 20; Y1 = (H - oy) / k + 20;
+        const HOT = { shelf: [110, 120, 380, 420], deck: [150, 610, 250, 90], posters: [1080, 95, 360, 485], computer: [680, 470, 260, 246], book: [1080, 630, 220, 80] };
+        for (const [n, [x, y, w, h]] of Object.entries(HOT)) { const el = scene.querySelector('.hot-' + n); if (el) Object.assign(el.style, { left: ox + x * k + 'px', top: oy + y * k + 'px', width: w * k + 'px', height: h * k + 'px' }); }
         cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
         paperCv = S.paper(W * dpr, H * dpr);
         built = false; colorCv = null;
@@ -34,14 +41,14 @@
         accents.length = 0;
         inkCv = document.createElement('canvas'); inkCv.width = W * dpr; inkCv.height = H * dpr;
         const c = inkCv.getContext('2d');
-        c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+        c.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
         S.seed(7);
         const o = (w = 1.4) => ({ w: w / Math.max(0.6, k), jit: 1.4 });
         // ceiling beam and planks
-        S.line(c, 0, 58, L.w, 58, o(1.6));
-        S.line(c, 0, 50, L.w, 50, o(1));
-        for (let y = 130; y < 700; y += 70) S.line(c, 0, y + S.j(2), L.w, y + S.j(2), { ...o(0.9), alpha: 0.35, passes: 1 });
-        for (let y = 60, n = 0; y < 700; y += 70, n++) for (let x = (n % 2) * 260 + 120; x < L.w; x += 520) S.line(c, x, y, x + S.j(2), y + 70, { ...o(0.9), alpha: 0.3, passes: 1 });
+        S.line(c, X0, 58, X1, 58, o(1.6));
+        S.line(c, X0, 50, X1, 50, o(1));
+        for (let y = 130; y < 700; y += 70) S.line(c, X0, y + S.j(2), X1, y + S.j(2), { ...o(0.9), alpha: 0.35, passes: 1 });
+        for (let y = 60, n = 0; y < 700; y += 70, n++) for (let x = (n % 2) * 260 + 120 - 1040; x < X1; x += 520) if (x > X0) S.line(c, x, y, x + S.j(2), y + 70, { ...o(0.9), alpha: 0.3, passes: 1 });
 
         // porthole ring and bolts
         // a wooden cottage window with four panes and a sill
@@ -108,10 +115,10 @@
 
         // desk, drawers
         const top = 700;
-        S.line(c, 0, top, L.w, top, o(1.8));
-        S.line(c, 0, top + 18, L.w, top + 18, o(1.2));
+        S.line(c, X0, top, X1, top, o(1.8));
+        S.line(c, X0, top + 18, X1, top + 18, o(1.2));
         for (const dx of [260, 1340]) { S.rect(c, dx - 150, top + 70, 300, 120, o(1.2)); S.circle(c, dx, top + 130, 6, { ...o(1), passes: 1 }); }
-        S.hatch(c, () => { c.beginPath(); c.rect(0, top + 18, L.w, L.h - top - 18); }, -0.7, 10, { bounds: [0, top, L.w, 300], alpha: 0.18, w: 0.8 });
+        S.hatch(c, () => { c.beginPath(); c.rect(X0, top + 18, X1 - X0, Y1 - top - 18); }, -0.7, 10, { bounds: [X0, top, X1 - X0, Y1 - top], alpha: 0.18, w: 0.8 });
 
         // tape deck
         S.rect(c, 150, 610, 250, 90, o(1.4));
@@ -150,7 +157,7 @@
     }
 
     const mouse = { x: -999, y: -999 };
-    addEventListener('pointermove', (e) => { const r = scene.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / k; mouse.y = (e.clientY - r.top) / k; });
+    addEventListener('pointermove', (e) => { const r = scene.getBoundingClientRect(); mouse.x = (e.clientX - r.left - ox) / k; mouse.y = (e.clientY - r.top - oy) / k; });
 
     let boil = 0, last = 0;
     function frame(now) {
@@ -160,10 +167,10 @@
         ctx.drawImage(paperCv, 0, 0);
         if (!colorCv) {
             colorCv = document.createElement('canvas'); colorCv.width = W * dpr; colorCv.height = H * dpr;
-            const p = colorCv.getContext('2d'); p.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); p.filter = 'blur(4px)';
+            const p = colorCv.getContext('2d'); p.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); p.filter = 'blur(4px)';
             const wash = (x, y, w, h, rgb, a) => { p.fillStyle = `rgba(${rgb},${a})`; p.beginPath(); p.roundRect(x, y, w, h, 8); p.fill(); };
-            wash(0, 60, 1600, 640, '215, 180, 135', 0.5);        // warm wood wall
-            wash(0, 700, 1600, 300, '175, 125, 80', 0.55);        // desk
+            wash(X0, -200, X1 - X0, 900, '215, 180, 135', 0.5);        // warm wood wall
+            wash(X0, 700, X1 - X0, Y1 - 700, '175, 125, 80', 0.55);        // desk
             wash(110, 120, 380, 420, '200, 160, 120', 0.35);      // shelf
             p.fillStyle = 'rgba(80, 125, 195, 0.6)'; p.fillRect(665, 115, 270, 257); // window sky and sea
             p.beginPath(); p.rect(647, 97, 306, 293); p.rect(665, 115, 270, 257); p.fillStyle = 'rgba(205, 165, 110, 0.5)'; p.fill('evenodd'); wash(631, 390, 338, 14, '195, 155, 105', 0.55); // window frame and sill
@@ -176,7 +183,7 @@
         }
         ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(colorCv, 0, 0); ctx.restore();
         ctx.drawImage(inkCv, 0, 0);
-        ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+        ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
         if (!reduce && now - last > 170) { boil++; last = now; }
         const ow = (w) => ({ w: w / Math.max(0.6, k), passes: 1 });
 
@@ -209,13 +216,13 @@
         const ang = reduce ? -0.2 : Math.sin(t * 0.35) * 1.4 - 0.1, bx = lx, by = ltop - 5;
         S.wash(ctx, (w, kk) => {
             w.moveTo(bx, by); w.arc(bx, by, r * 2.2, ang - 0.17 - kk * 0.008, ang + 0.17 + kk * 0.008); w.closePath();
-        }, { alpha: 0.55, clip: (w) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.rect(px - r + 2, py - r + 2, r * 2 - 4, r * 1.9 - 4); } });
+        }, { alpha: 0.55, clip: (w) => { w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); w.rect(px - r + 2, py - r + 2, r * 2 - 4, r * 1.9 - 4); } });
         // the porthole beam has to be clipped, so draw it as its own shape
-        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(bx, by, 8 + kk, 0, 7); }, { alpha: 0.7 });
+        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); w.arc(bx, by, 8 + kk, 0, 7); }, { alpha: 0.7 });
 
         for (const a of accents) {
-            if (a[0] === 'circle') S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(a[1], a[2], a[3] + kk, 0, 7); }, { alpha: 0.45, color: a[4] });
-            else S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.rect(a[1] + kk, a[2] + kk, a[3], a[4]); }, { alpha: 0.3, color: a[5] });
+            if (a[0] === 'circle') S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); w.arc(a[1], a[2], a[3] + kk, 0, 7); }, { alpha: 0.45, color: a[4] });
+            else S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); w.rect(a[1] + kk, a[2] + kk, a[3], a[4]); }, { alpha: 0.3, color: a[5] });
         }
         // tape deck reels turning
         for (const rx of [205, 278]) {
@@ -239,10 +246,10 @@
         const { x: cx, base } = CANDLE, fy = base - 132;
         const sway = reduce ? 0 : Math.sin(t * 3.1) * 2.2 + Math.sin(t * 7.7) * 1.1;
         const fl = 1 + (reduce ? 0 : Math.sin(t * 7.3) * 0.04 + Math.sin(t * 13.1) * 0.03);
-        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(cx, fy - 14, (260 + kk * 14) * fl, 0, 7); }, { alpha: 0.4, radial: [cx, fy - 14, 260 * fl] });
-        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(cx, fy - 12, (60 + kk * 4) * fl, 0, 7); }, { alpha: 0.5, radial: [cx, fy - 12, 60 * fl] });
+        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); w.arc(cx, fy - 14, (260 + kk * 14) * fl, 0, 7); }, { alpha: 0.4, radial: [cx, fy - 14, 260 * fl] });
+        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy); w.arc(cx, fy - 12, (60 + kk * 4) * fl, 0, 7); }, { alpha: 0.5, radial: [cx, fy - 12, 60 * fl] });
         S.wash(ctx, (w) => {
-            w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+            w.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
             w.moveTo(cx - 7, fy); w.quadraticCurveTo(cx - 9, fy - 14, cx + sway, fy - 30); w.quadraticCurveTo(cx + 9, fy - 14, cx + 7, fy); w.quadraticCurveTo(cx, fy + 6, cx - 7, fy);
         }, { alpha: 0.9, color: [240, 170, 50] });
         ctx.strokeStyle = S.INK; ctx.lineWidth = 1.2 / Math.max(0.6, k);
