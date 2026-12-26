@@ -10,19 +10,69 @@ const Sketch = (() => {
     const seed = (s) => { R = rng(s); };
     const j = (n) => (R() - 0.5) * 2 * n;
 
+    // a loose pen stroke: overshoots its ends, wanders a little, sometimes lifts off mid-way,
+    // and a second lighter pass only covers part of it
+    function stroke(ctx, pts, w, alpha) {
+        ctx.lineWidth = w; ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+        const e = pts[pts.length - 1]; ctx.lineTo(e[0], e[1]); ctx.stroke();
+    }
     function line(ctx, x1, y1, x2, y2, o = {}) {
-        const w = o.w ?? 1.3, jit = o.jit ?? 1.2, passes = o.passes ?? 2;
+        const w = (o.w ?? 1.1) * 0.85, jit = o.jit ?? 1.2;
         ctx.strokeStyle = o.color ?? INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        const len = Math.hypot(x2 - x1, y2 - y1);
-        const bow = Math.min(len * 0.015, 3) * (o.bow ?? 1);
+        const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
+        const over = o.over ?? Math.min(7, len * 0.06);
+        const a0 = -Math.abs(j(over)), a1 = len + Math.abs(j(over));
+        // where the pen lifts
+        const cuts = [];
+        if (o.breaks !== false && len > 70) { const n = len > 220 ? 2 : 1; for (let c = 0; c < n; c++) if (R() < 0.6) cuts.push(len * (0.2 + R() * 0.6)); }
+        cuts.sort((a, b) => a - b);
+        const pieces = []; let s = a0;
+        for (const c of cuts) { pieces.push([s, c - 1.5 - R() * 3]); s = c + 1.5 + R() * 3; }
+        pieces.push([s, a1]);
+        const bow = j(Math.min(len * 0.02, 4)) * (o.bow ?? 1);
+        const passes = o.passes ?? 2;
         for (let p = 0; p < passes; p++) {
-            ctx.lineWidth = w * (p ? 0.7 : 1);
-            ctx.globalAlpha = (o.alpha ?? 1) * (p ? 0.55 : 0.95);
-            const ax = x1 + j(jit), ay = y1 + j(jit), bx = x2 + j(jit), by = y2 + j(jit);
-            const mx = (ax + bx) / 2 + j(bow), my = (ay + by) / 2 + j(bow);
-            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke();
+            for (const [ps, pe] of pieces) {
+                let from = ps, to = pe;
+                if (p > 0) { const span = pe - ps; from = ps + span * R() * 0.4; to = from + span * (0.3 + R() * 0.5); }
+                const n = Math.max(2, Math.round((to - from) / 14));
+                const pts = []; let drift = j(jit * 0.6);
+                for (let i = 0; i <= n; i++) {
+                    const t = from + (to - from) * (i / n), u = t / len;
+                    drift += j(jit * 0.35); drift *= 0.85;
+                    const off = drift + bow * Math.sin(Math.PI * Math.max(0, Math.min(1, u))) + (p ? 0.8 : 0);
+                    pts.push([x1 + ux * t + nx * off, y1 + uy * t + ny * off]);
+                }
+                stroke(ctx, pts, w * (p ? 0.7 : 1), (o.alpha ?? 1) * (p ? 0.5 : 0.92));
+            }
         }
         ctx.globalAlpha = 1;
+    }
+    // a free path through points (for rocks, waves, hills), drawn loosely
+    function path(ctx, pts, o = {}) {
+        ctx.strokeStyle = o.color ?? INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (let p = 0; p < (o.passes ?? 1); p++) {
+            const q = pts.map(([x, y]) => [x + j(o.jit ?? 1), y + j(o.jit ?? 1)]);
+            stroke(ctx, q, (o.w ?? 1.1) * 0.85 * (p ? 0.7 : 1), (o.alpha ?? 1) * (p ? 0.5 : 0.92));
+        }
+        ctx.globalAlpha = 1;
+    }
+    // squiggly water: short back-and-forth strokes, like reflections scribbled with a pen
+    function squiggle(ctx, x, y, w, rows, o = {}) {
+        ctx.strokeStyle = o.color ?? INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = (o.w ?? 1) * 0.85; ctx.globalAlpha = o.alpha ?? 0.85;
+        ctx.beginPath();
+        let cx = x, cy = y;
+        ctx.moveTo(cx, cy);
+        for (let r = 0; r < rows; r++) {
+            const ww = w * (1 - r / (rows + 1)) * (0.7 + R() * 0.5), dir = r % 2 ? -1 : 1;
+            const nx = cx + dir * ww, ny = cy + (o.step ?? 4) + j(1);
+            ctx.bezierCurveTo(cx + dir * ww * 0.3, cy - 2 + j(1), cx + dir * ww * 0.7, cy + 2 + j(1), nx, ny);
+            cx = nx; cy = ny;
+        }
+        ctx.stroke(); ctx.globalAlpha = 1;
     }
     function poly(ctx, pts, o = {}) {
         for (let i = 0; i < pts.length - (o.closed ? 0 : 1); i++) {
@@ -36,10 +86,10 @@ const Sketch = (() => {
         for (let p = 0; p < (o.passes ?? 2); p++) {
             ctx.lineWidth = (o.w ?? 1.3) * (p ? 0.7 : 1);
             ctx.globalAlpha = (o.alpha ?? 1) * (p ? 0.5 : 0.95);
-            const start = R() * 6.28, over = 0.25 + R() * 0.25, rx = r * (1 + j(0.03)), ry = (o.ry ?? r) * (1 + j(0.03));
+            const start = R() * 6.28, over = 0.35 + R() * 0.5, rx = r * (1 + j(0.03)), ry = (o.ry ?? r) * (1 + j(0.03));
             ctx.beginPath();
             for (let a = 0; a <= 6.28 + over; a += 0.12) {
-                const wob = 1 + Math.sin(a * 3 + start) * 0.012;
+                const wob = 1 + Math.sin(a * 3 + start) * 0.03 + a * 0.006;
                 const x = cx + Math.cos(a + start) * rx * wob, y = cy + Math.sin(a + start) * ry * wob;
                 a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
             }
@@ -55,7 +105,7 @@ const Sketch = (() => {
         const ca = Math.cos(angle), sa = Math.sin(angle);
         for (let d = -L / 2; d < L / 2; d += gap) {
             const px = cx - sa * d, py = cy + ca * d;
-            line(ctx, px - ca * L / 2, py - sa * L / 2, px + ca * L / 2, py + sa * L / 2, { w: o.w ?? 0.8, jit: 1.5, passes: 1, alpha: o.alpha ?? 0.6, color: o.color });
+            line(ctx, px - ca * L / 2, py - sa * L / 2, px + ca * L / 2, py + sa * L / 2, { w: o.w ?? 0.8, jit: 1.5, passes: 1, alpha: (o.alpha ?? 0.6) * (0.6 + R() * 0.4), color: o.color, breaks: true, over: 0 });
         }
         ctx.restore();
     }
@@ -122,5 +172,5 @@ const Sketch = (() => {
     // a ragged edge offset for a wash at position t along an edge, stable per shape
     const edgeNoise = Array.from({ length: 64 }, (_, i) => Math.sin(i * 12.9898) * 43758.5453 % 1);
     const ragged = (t, k) => (edgeNoise[(Math.floor(t * 40) + k * 7) & 63] - 0.0) * 1;
-    return { INK, rng, seed, j, line, poly, rect, circle, hatch, star, paper, wash, ragged };
+    return { INK, rng, seed, j, R: () => R(), line, path, squiggle, poly, rect, circle, hatch, star, paper, wash, ragged };
 })();
