@@ -23,3 +23,17 @@ body.cabin-page { background: #0B111B; }
 }
 body.cabin-page { background: #0E1522; }
 @media (max-width: 760px) { .scene { width: auto; top: 0; } #cabinCanvas { -webkit-mask-image: none; mask-image: none; } }
+
+/* closer in: the wall fills more of the screen, drawers run off the bottom */
+.scene { width: min(112vw, calc((100dvh - 90px) * 2)); top: calc(50% + 70px); }
+/* a clear warm glow on whatever you can click */
+.hot::after {
+    inset: -18%;
+    background: radial-gradient(closest-side, rgba(255, 214, 130, 0.42), rgba(232, 200, 112, 0.16) 55%, transparent);
+    mix-blend-mode: screen;
+    transform: scale(0.92);
+    transition: opacity 0.3s ease, transform 0.4s ease;
+}
+.hot:hover::after, .hot:focus-visible::after { opacity: 1; transform: scale(1); }
+.hot:hover { filter: drop-shadow(0 0 18px rgba(255, 210, 120, 0.35)); }
+@media (max-width: 760px) { .scene { width: auto; top: 0; } }
