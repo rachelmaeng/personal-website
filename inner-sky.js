@@ -21,6 +21,9 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // each page gets its own scene: about keeps the open sea, projects is a harbor at dusk, writing is a moonlit night
+    const PAGE = /building/.test(location.pathname) ? 'projects' : /writing/.test(location.pathname) ? 'writing' : 'about';
+    const TINT = { about: null, projects: ['#1C1F3A', '#4A3352', '#9A5E52'], writing: ['#070B16', '#0B1222', '#121B30'] }[PAGE];
     const horizon = () => h * (w < 700 ? 0.9 : 0.86);
 
     const stars = Array.from({ length: 170 }, () => ({
@@ -44,12 +47,12 @@
 
         // Sky
         const g = ctx.createLinearGradient(0, 0, 0, hy);
-        [0, 0.55, 1].forEach((stop, i) => g.addColorStop(stop, mixHex(rgbToHex(pal.sky[i]), NIGHT[i], DIM)));
+        [0, 0.55, 1].forEach((stop, i) => { let col = mixHex(rgbToHex(pal.sky[i]), NIGHT[i], DIM); if (TINT) col = mixHex(rgbToHex(col), TINT[i], PAGE === 'writing' ? 0.7 : 0.6); g.addColorStop(stop, col); });
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, hy);
 
         // Stars: small and quiet, fewer in daylight
-        const vis = Math.max(0.3, pal.stars);
+        const vis = PAGE === 'writing' ? 1.25 : PAGE === 'projects' ? Math.max(0.2, pal.stars * 0.6) : Math.max(0.3, pal.stars);
         for (const s of stars) {
             if (!reduceMotion) s.twinkle += s.speed;
             const tw = Math.sin(s.twinkle) * 0.5 + 0.5;
@@ -82,6 +85,49 @@
             ctx.strokeStyle = `rgba(70, 95, 125, ${0.22 - row * 0.04})`;
             ctx.lineWidth = 1;
             ctx.stroke();
+        }
+
+        if (PAGE === 'writing') {
+            // a full moon, its halo, and its path shimmering across the water
+            const mx = w * (w < 700 ? 0.22 : 0.14), my = h * 0.2, mr = w < 700 ? 18 : 26;
+            const halo = ctx.createRadialGradient(mx, my, mr, mx, my, mr * 6);
+            halo.addColorStop(0, 'rgba(230, 225, 200, 0.18)'); halo.addColorStop(1, 'rgba(230, 225, 200, 0)');
+            ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, mr * 6, 0, 7); ctx.fill();
+            ctx.fillStyle = '#E8E2CC'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill();
+            ctx.fillStyle = 'rgba(180, 175, 160, 0.35)';
+            for (const [dx, dy, r] of [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.16], [0.05, 0.4, 0.12]]) { ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, r * mr, 0, 7); ctx.fill(); }
+            for (let k = 0; k < 9; k++) {
+                const y = hy + 4 + k * ((h - hy) / 9), ww = (10 + k * 5) * (0.7 + 0.3 * Math.sin(t * 1.4 + k * 1.7));
+                ctx.fillStyle = `rgba(232, 226, 204, ${0.35 - k * 0.03})`;
+                ctx.fillRect(mx - ww / 2 + Math.sin(t + k) * 3, y, ww, 1.2);
+            }
+        }
+        if (PAGE === 'projects') {
+            // a dock running out from the left: pilings, planks, a lantern on a post, two boats tied up
+            const dx1 = w * (w < 700 ? 0.42 : 0.26), dy = hy - 6;
+            ctx.fillStyle = '#0A0E15';
+            ctx.fillRect(-2, dy, dx1, 5);
+            for (const x of [12, dx1 * 0.35, dx1 * 0.7, dx1 - 6]) { ctx.fillRect(x - 3, dy - 14, 6, h - dy + 14); ctx.fillRect(x - 4, dy - 16, 8, 3); }
+            const lx2 = dx1 * 0.52;
+            ctx.fillRect(lx2 - 1.5, dy - 46, 3, 46); ctx.fillRect(lx2 - 5, dy - 58, 10, 12); ctx.beginPath(); ctx.moveTo(lx2 - 6, dy - 58); ctx.lineTo(lx2, dy - 64); ctx.lineTo(lx2 + 6, dy - 58); ctx.fill();
+            const fl = 0.85 + Math.sin(t * 7) * 0.06 + Math.sin(t * 17) * 0.05;
+            const lg = ctx.createRadialGradient(lx2, dy - 52, 0, lx2, dy - 52, 70 * fl);
+            lg.addColorStop(0, 'rgba(232, 200, 112, 0.55)'); lg.addColorStop(0.2, 'rgba(232, 200, 112, 0.18)'); lg.addColorStop(1, 'rgba(232, 200, 112, 0)');
+            ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx2, dy - 52, 70 * fl, 0, 7); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 236, 180, 0.95)'; ctx.fillRect(lx2 - 2.5, dy - 55, 5, 6);
+            const rg = ctx.createLinearGradient(0, hy, 0, hy + 60);
+            rg.addColorStop(0, `rgba(232, 200, 112, ${0.22 * fl})`); rg.addColorStop(1, 'rgba(232, 200, 112, 0)');
+            ctx.fillStyle = rg; ctx.fillRect(lx2 - 5, hy + 2, 10, 60);
+            // moored boats bobbing beside the dock
+            ctx.fillStyle = '#0A0E15';
+            [[dx1 + 40, 1], [dx1 + 110, 0.7]].forEach(([bx, s], i) => {
+                const bob = reduceMotion ? 0 : Math.sin(t * 1.1 + i * 1.7) * 1.6, tilt = reduceMotion ? 0 : Math.sin(t * 1.1 + i) * 0.03, by = hy + 4 + bob;
+                ctx.save(); ctx.translate(bx, by); ctx.rotate(tilt);
+                ctx.beginPath(); ctx.moveTo(-24 * s, -6 * s); ctx.lineTo(24 * s, -6 * s); ctx.lineTo(17 * s, 2); ctx.lineTo(-17 * s, 2); ctx.closePath(); ctx.fill();
+                ctx.fillRect(-1, -48 * s, 2, 42 * s);
+                ctx.beginPath(); ctx.moveTo(2, -46 * s); ctx.lineTo(2, -9 * s); ctx.lineTo(19 * s, -9 * s); ctx.closePath(); ctx.fill();
+                ctx.restore();
+            });
         }
 
         // A tiny lighthouse far off, its light turning slowly
