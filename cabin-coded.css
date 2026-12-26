@@ -12,3 +12,14 @@ body.cabin-page { background: #0B111B; }
 @media (max-width: 760px) {
     .scene { height: 100dvh; width: auto; aspect-ratio: 16 / 10; }
 }
+
+/* fit the cabin under the nav instead of behind it, and fade its edges into the page */
+.scene { width: min(calc(100vw - 40px), calc((100dvh - 150px) * 1.6)); top: calc(50% + 22px); }
+#cabinCanvas {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 92%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 92%, transparent);
+    mask-composite: intersect;
+}
+body.cabin-page { background: #0E1522; }
+@media (max-width: 760px) { .scene { width: auto; top: 0; } #cabinCanvas { -webkit-mask-image: none; mask-image: none; } }
