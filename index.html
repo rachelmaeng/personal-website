@@ -92,6 +92,8 @@
         }
 
         .tagline + .tagline { margin-bottom: 2.8rem; }
+        .home-content .in-tag1 { margin-bottom: 0.45rem; }
+        .home-content .simple-nav { margin-top: 0.15rem; }
 
         .highlight {
             color: var(--highlight, #A9C4F0);
@@ -240,6 +242,19 @@
     <script src="sky-extras.js?v=5"></script>
     <script src="effects.js?v=112"></script>
     <script>
+        // sit the tagline right on the horizon line (desktop), with the links just under it
+        (function alignToHorizon() {
+            const content = document.querySelector('.home-content'), tag = document.querySelector('.in-tag1');
+            function align() {
+                if (innerWidth < 768) { content.style.bottom = ''; return; }
+                const hz = innerHeight * 0.72;
+                const top = hz - 3 - (tag.offsetTop + tag.offsetHeight);
+                content.style.bottom = (innerHeight - top - content.offsetHeight) + 'px';
+            }
+            addEventListener('resize', align);
+            document.fonts?.ready.then(align);
+            align();
+        })();
         function copyEmail(event) {
             const email = 'rachelmaeng03@gmail.com';
             navigator.clipboard.writeText(email).then(() => {
