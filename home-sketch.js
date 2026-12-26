@@ -9,7 +9,9 @@
     let W, H, paperCv, inkCv, hz, LH;
     const narrow = () => W < 768;
 
-    let ROCKS = [], BOATS = [], G = {}, colorCv = null;
+    let ROCKS = [], BOATS = [], BOAT_IMG = [], G = {}, colorCv = null;
+    const COLOR = true;
+    const LEAVES = [];
     function layout() {
         W = innerWidth; H = innerHeight;
         cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -134,12 +136,13 @@
 
         // a twiggy tree beside the cottage
         S.seed(40);
+        LEAVES.length = 0;
         const tx = left + 60;
         const twig = (x, y, len, ang, depth) => {
             const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
             S.line(c, x, y, x2, y2, { w: 0.6 + depth * 0.3, passes: 1, over: 1, breaks: false });
             if (depth > 0) { twig(x2, y2, len * 0.72, ang - 0.45 + S.j(0.2), depth - 1); twig(x2, y2, len * 0.68, ang + 0.4 + S.j(0.2), depth - 1); }
-            else for (let k = 0; k < 3; k++) S.circle(c, x2 + S.j(5), y2 + S.j(5), 2.2, { w: 0.7, passes: 1 });
+            else for (let k = 0; k < 3; k++) { const px = x2 + S.j(5), py = y2 + S.j(5); LEAVES.push([px, py]); S.circle(c, px, py, 2.2, { w: 0.7, passes: 1 }); }
         };
         twig(tx, base, H * 0.06, -Math.PI / 2 - 0.08, 3);
         twig(tx + 18, base, H * 0.045, -Math.PI / 2 + 0.15, 3);
@@ -207,18 +210,24 @@
 
         // sailboats: one near, one far
         BOATS = [[W * (n ? 0.2 : 0.47), hz + H * 0.09, 1], [W * (n ? 0.75 : 0.6), hz - 2, 0.45]];
-        S.seed(70);
-        for (const [bx, by, s] of BOATS) {
-            const L = 56 * s;
-            S.path(c, [[bx - L / 2, by - 6 * s], [bx - L / 2 + 8 * s, by + 2], [bx + L / 2 - 6 * s, by + 2], [bx + L / 2 + 4 * s, by - 7 * s]], { w: 1.2 });
-            S.line(c, bx - L / 2, by - 6 * s, bx + L / 2 + 4 * s, by - 7 * s, { w: 1, passes: 1 });
-            S.line(c, bx + 2 * s, by - 7 * s, bx + 2 * s, by - 78 * s, { w: 1.2 });
-            S.path(c, [[bx + 3 * s, by - 74 * s], [bx + 14 * s, by - 40 * s], [bx + 27 * s, by - 10 * s]], { w: 1 });
-            S.line(c, bx + 4 * s, by - 10 * s, bx + 27 * s, by - 10 * s, { w: 0.9, passes: 1 });
-            S.path(c, [[bx, by - 62 * s], [bx - 14 * s, by - 30 * s], [bx - 22 * s, by - 10 * s]], { w: 1 });
-            S.line(c, bx - 22 * s, by - 10 * s, bx, by - 10 * s, { w: 0.9, passes: 1 });
-            if (s > 0.6) S.rect(c, bx + 8, by - 13, 9, 6, { w: 0.8, passes: 1 });
-        }
+        BOAT_IMG = BOATS.map(([, , s], i) => {
+            const bc = document.createElement('canvas'), pad = 10, bw = 80 * s + pad * 2, bh = 92 * s + pad * 2;
+            bc.width = bw * dpr; bc.height = bh * dpr;
+            const q = bc.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const bx = bw / 2, by = bh - pad - 4 * s, L = 56 * s;
+            // red hull, painted inside the lines
+            if (COLOR) { q.fillStyle = 'rgba(200, 80, 70, 0.55)'; q.beginPath(); q.moveTo(bx - L / 2 + 2, by - 5 * s); q.lineTo(bx + L / 2 + 2, by - 6 * s); q.lineTo(bx + L / 2 - 6 * s, by + 1); q.lineTo(bx - L / 2 + 8 * s, by + 1); q.closePath(); q.fill(); }
+            S.seed(70 + i);
+            S.path(q, [[bx - L / 2, by - 6 * s], [bx - L / 2 + 8 * s, by + 2], [bx + L / 2 - 6 * s, by + 2], [bx + L / 2 + 4 * s, by - 7 * s]], { w: 1.2 });
+            S.line(q, bx - L / 2, by - 6 * s, bx + L / 2 + 4 * s, by - 7 * s, { w: 1, passes: 1, breaks: false });
+            S.line(q, bx + 2 * s, by - 7 * s, bx + 2 * s, by - 78 * s, { w: 1.2, breaks: false });
+            S.path(q, [[bx + 3 * s, by - 74 * s], [bx + 14 * s, by - 40 * s], [bx + 27 * s, by - 10 * s]], { w: 1 });
+            S.line(q, bx + 4 * s, by - 10 * s, bx + 27 * s, by - 10 * s, { w: 0.9, passes: 1, breaks: false });
+            S.path(q, [[bx, by - 62 * s], [bx - 14 * s, by - 30 * s], [bx - 22 * s, by - 10 * s]], { w: 1 });
+            S.line(q, bx - 22 * s, by - 10 * s, bx, by - 10 * s, { w: 0.9, passes: 1, breaks: false });
+            if (s > 0.6) S.rect(q, bx + 8, by - 13, 9, 6, { w: 0.8, passes: 1 });
+            return { c: bc, w: bw, h: bh, ax: bx, ay: by };
+        });
     }
 
     // ---- watercolor washes, painted once under the ink ----
@@ -251,11 +260,12 @@
             fill.forEach(([r, gg, bb, at], i) => g.addColorStop(at ?? i / (fill.length - 1), `rgba(${r},${gg},${bb},1)`));
             return g;
         };
-        tctx.filter = `blur(${soft}px)`;
-        tctx.globalAlpha = alpha * 0.75; tctx.fillStyle = style(); smoothPath(tctx, pts); tctx.fill();
+        const shape = (t) => { if (opts.sharp) { t.beginPath(); pts.forEach(([x, y], i) => i ? t.lineTo(x, y) : t.moveTo(x, y)); t.closePath(); } else smoothPath(t, pts); };
+        tctx.filter = opts.sharp ? 'none' : `blur(${soft}px)`;
+        tctx.globalAlpha = alpha * 0.75; tctx.fillStyle = style(); shape(tctx); tctx.fill();
         tctx.filter = 'none';
         // mottling: lighter and darker blooms inside
-        tctx.save(); smoothPath(tctx, pts); tctx.clip();
+        tctx.save(); shape(tctx); tctx.clip();
         const area = (x1 - x0) * (y1 - y0), blooms = Math.min(140, Math.max(4, area / 9000));
         for (let i = 0; i < blooms; i++) {
             const bx = x0 + S.R() * (x1 - x0), by = y0 + S.R() * (y1 - y0), br = 20 + S.R() * Math.min(160, (y1 - y0) * 0.8);
@@ -267,7 +277,7 @@
         }
         tctx.restore(); tctx.globalCompositeOperation = 'source-over';
         // the faint drying line
-        if (opts.rim !== false) { tctx.globalAlpha = alpha * 0.35; tctx.strokeStyle = style(); tctx.lineWidth = 1.2; smoothPath(tctx, pts); tctx.stroke(); }
+        if (opts.rim !== false && !opts.sharp) { tctx.globalAlpha = alpha * 0.35; tctx.strokeStyle = style(); tctx.lineWidth = 1.2; shape(tctx); tctx.stroke(); }
         tctx.globalAlpha = 1;
         // paper grain showing through
         tctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -276,45 +286,48 @@
         tctx.globalCompositeOperation = 'source-over';
         c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(tmp, 0, 0); c.restore();
     }
+    // a rectangle with points along its edges, so smoothing never rounds it off
+    function rectPts(x0, y0, x1, y1, rough = 0) {
+        const p = [];
+        for (let x = x0; x < x1; x += 90) p.push([x, y0 + S.j(rough)]);
+        for (let x = x1; x > x0; x -= 90) p.push([x, y1 + S.j(rough)]);
+        return p;
+    }
     function drawColor(c) {
         const g = G;
         S.seed(500);
         const m = -60; // let the big washes run off the page so they never look like a box
         // sky: one wash fading from blue through rose to a warm glow at the horizon
-        paint(c, band(m, W - m, m + 8, hz + 2, 10), [[160, 190, 225, 0], [205, 185, 220, 0.38], [242, 178, 182, 0.62], [250, 205, 150, 1]], 0.55, 6);
+        paint(c, rectPts(-200, -200, W + 200, hz + 3, 0), [[160, 190, 225, 0], [205, 185, 220, 0.4], [242, 180, 182, 0.7], [250, 205, 150, 1]], 0.55, 0, { sharp: true });
         // a second, smaller wash of rose drifting across, like the reference
-        paint(c, band(W * 0.42, W + 40, H * 0.3, H * 0.44, 14), [236, 160, 175], 0.22, 10, { rim: false });
-        paint(c, band(m + 40, W * 0.38, H * 0.38, H * 0.5, 12), [248, 190, 140], 0.2, 10, { rim: false });
         // sea: pale blue to deeper teal, then a few soft streaks
-        paint(c, band(m, W - m, hz - 2, H - m, 8), [[175, 205, 225, 0], [120, 175, 200, 1]], 0.5, 5);
+        paint(c, rectPts(-200, hz - 1, W + 200, H + 200, 0), [[175, 205, 225, 0], [120, 175, 200, 1]], 0.5, 0, { sharp: true });
         for (let i = 0; i < 6; i++) {
             const y = hz + 20 + (H - hz - 60) * (i / 6) + S.j(10), x0 = m + S.R() * W * 0.4, x1 = Math.min(W - m, x0 + W * (0.25 + S.R() * 0.4));
             paint(c, band(x0, x1, y, y + 8 + S.R() * 10, 3, 80), i % 2 ? [70, 135, 180] : [70, 160, 165], 0.2, 4, { rim: false });
         }
         // far hills
-        paint(c, band(g.hx0, g.hx1, (x) => hz - Math.sin(((x - g.hx0) / (g.hx1 - g.hx0)) * Math.PI) * 30, hz, 3, 60), [150, 145, 180], 0.35, 2);
+        paint(c, band(g.hx0, g.hx1, (x) => hz - Math.sin(((x - g.hx0) / (g.hx1 - g.hx0)) * Math.PI) * 30, hz, 3, 60), [150, 145, 180], 0.35, 0, { sharp: true });
         // the island: ochre rock, cool shadow on the right, green grass on top
         const L = g.left, Rr = g.right, b = g.base;
-        paint(c, [[L + 30, b], [(L + Rr) / 2, b - 2], [Rr - 30, b], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [(L + Rr) / 2, hz + 2], [L - 34, hz], [L - 10, b + g.drop * 0.6], [L + 10, b + g.drop * 0.25]], [[215, 180, 120, 0], [190, 150, 105, 1]], 0.6, 3);
-        paint(c, [[Rr - 40, b + 14], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [Rr + 10, hz], [Rr - 30, b + g.drop * 0.5]], [110, 115, 145], 0.3, 4, { rim: false });
-        paint(c, band(L + 20, Rr - 20, b - 9, b + 12, 3, 60), [120, 170, 95], 0.55, 3);
-        paint(c, band(L + 20, L + 130, b - 6, b + 34, 6, 50), [110, 160, 90], 0.3, 6, { rim: false });
+        paint(c, [[L + 30, b], [(L + Rr) / 2, b - 2], [Rr - 30, b], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [(L + Rr) / 2, hz + 2], [L - 34, hz], [L - 10, b + g.drop * 0.6], [L + 10, b + g.drop * 0.25]], [[215, 180, 120, 0], [190, 150, 105, 1]], 0.6, 0, { sharp: true });
+        paint(c, [[Rr - 40, b + 14], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [Rr + 10, hz], [Rr - 30, b + g.drop * 0.5]], [110, 115, 145], 0.3, 0, { sharp: true });
+        paint(c, band(L + 32, Rr - 32, b - 7, b + 3, 1, 60), [120, 170, 95], 0.55, 0, { sharp: true });
         // the tree, a soft green cloud of leaves
-        for (let i = 0; i < 5; i++) { const x = g.tx + 10 + S.j(40), y = b - H * 0.085 + S.j(26); paint(c, Array.from({ length: 7 }, (_, k) => [x + Math.cos(k / 7 * 6.28) * (18 + S.j(5)), y + Math.sin(k / 7 * 6.28) * (13 + S.j(4))]), [140, 180, 105], 0.28, 4, { rim: false }); }
+        for (const [x, y] of LEAVES) { c.save(); c.globalCompositeOperation = 'multiply'; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = 'rgba(120, 165, 85, 0.75)'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); c.restore(); }
         // cottage
-        paint(c, [[g.cx - g.cw / 2 - 8, b - g.ch], [g.cx - g.cw * 0.05, b - g.ch - g.cw * 0.42], [g.cx + g.cw / 2 + 6, b - g.ch]], [200, 100, 80], 0.55, 1.5);
-        paint(c, [[g.cx - g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b], [g.cx - g.cw / 2, b]], [240, 225, 190], 0.4, 1.5, { rim: false });
+        paint(c, [[g.cx - g.cw / 2 - 5, b - g.ch - 1], [g.cx - g.cw * 0.05, b - g.ch - g.cw * 0.42 + 3], [g.cx + g.cw / 2 + 3, b - g.ch - 1]], [200, 100, 80], 0.6, 0, { sharp: true });
+        paint(c, [[g.cx - g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b], [g.cx - g.cw / 2, b]], [240, 225, 190], 0.4, 0, { sharp: true });
         // lighthouse: red bands, a warm lantern, a red cap
         for (const [t1, t2] of [[0.34, 0.42], [0.62, 0.7]]) {
             const y1 = b + (g.galY - b) * t1, y2 = b + (g.galY - b) * t2;
             const h1 = g.bw / 2 + (g.tw / 2 - g.bw / 2) * t1, h2 = g.bw / 2 + (g.tw / 2 - g.bw / 2) * t2;
-            paint(c, [[g.lx - h1, y1], [g.lx + h1, y1], [g.lx + h2, y2], [g.lx - h2, y2]], [205, 75, 70], 0.65, 0.4);
+            paint(c, [[g.lx - h1 + 2, y1], [g.lx + h1 - 2, y1], [g.lx + h2 - 2, y2], [g.lx - h2 + 2, y2]], [205, 75, 70], 0.65, 0, { sharp: true });
         }
-        paint(c, [[g.lx - g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0 - g.lh], [g.lx - g.lw / 2, g.ly0 - g.lh]], [250, 210, 100], 0.7, 1);
-        paint(c, [[g.lx - g.lw / 2 - 2, g.ly0 - g.lh], [g.lx, g.ly0 - g.lh - 13], [g.lx + g.lw / 2 + 2, g.ly0 - g.lh]], [195, 80, 70], 0.55, 1);
+        paint(c, [[g.lx - g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0 - g.lh], [g.lx - g.lw / 2, g.ly0 - g.lh]], [250, 210, 100], 0.7, 0, { sharp: true });
+        paint(c, [[g.lx - g.lw / 2 - 2, g.ly0 - g.lh], [g.lx, g.ly0 - g.lh - 13], [g.lx + g.lw / 2 + 2, g.ly0 - g.lh]], [195, 80, 70], 0.55, 0, { sharp: true });
         // shade on the tower's right side
-        paint(c, [[g.lx + g.bw * 0.15, b], [g.lx + g.bw / 2, b], [g.lx + g.tw / 2, g.galY], [g.lx + g.tw * 0.1, g.galY]], [150, 160, 190], 0.25, 1.5, { rim: false });
-        for (const [bx, by, s] of BOATS) paint(c, [[bx - 28 * s, by - 6 * s], [bx + 30 * s, by - 7 * s], [bx + 24 * s, by + 2], [bx - 22 * s, by + 2]], [200, 80, 70], 0.55, 1);
+        paint(c, [[g.lx + g.bw * 0.15, b], [g.lx + g.bw / 2, b], [g.lx + g.tw / 2, g.galY], [g.lx + g.tw * 0.1, g.galY]], [150, 160, 190], 0.25, 0, { sharp: true });
     }
 
     const stars = [];
@@ -358,7 +371,19 @@
         S.seed(200 + boilSeed % 4);
         for (const [x, b, w] of ROCKS) S.squiggle(ctx, x - w * 0.35, b + 6, w * 0.6, 4, { w: 0.9, alpha: 0.6, step: 5 });
         S.squiggle(ctx, LH.x - 12, hz + 26, 24, 6, { w: 0.9, alpha: 0.6, step: 6 });
-        for (const [bx, by, s] of BOATS) S.squiggle(ctx, bx - 18 * s, by + 6, 36 * s, s > 0.6 ? 6 : 3, { w: 0.9, alpha: 0.75, step: 5 * s + 1 });
+        const live = BOATS.map(([bx0, by, s], i) => {
+            const span = W * 0.9, speed = (i ? 5 : 9) * (reduce ? 0 : 1);
+            let bx = ((bx0 + t * speed) % (span + 200));
+            if (bx > W + 100) bx -= span + 200;
+            return [bx, by + (reduce ? 0 : Math.sin(t * 1.3 + i) * 1.6 * s), s, i ? 0 : Math.sin(t * 1.3 + 0.8) * 0.04];
+        });
+        for (const [bx, by, s] of live) S.squiggle(ctx, bx - 18 * s, by + 6, 36 * s, s > 0.6 ? 6 : 3, { w: 0.9, alpha: 0.75, step: 5 * s + 1 });
+        live.forEach(([bx, by, s, tilt], i) => {
+            const im = BOAT_IMG[i]; if (!im) return;
+            ctx.save(); ctx.translate(bx, by); ctx.rotate(tilt);
+            ctx.drawImage(im.c, -im.ax, -im.ay, im.w, im.h);
+            ctx.restore();
+        });
         S.seed(250 + boilSeed % 4);
         for (let row = 0; row < 7; row++) {
             const d = row / 6, y = hz + 12 + Math.pow(d, 1.6) * (H - hz - 30);
