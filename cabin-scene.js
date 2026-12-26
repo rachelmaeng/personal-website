@@ -6,7 +6,13 @@
     const L = { w: 1600, h: 1000 };
     const scene = document.getElementById('cabin');
     const cv = document.getElementById('cabinCanvas');
-    const ctx = cv.getContext('2d');
+    const mainCtx = cv.getContext('2d');
+    let ctx = mainCtx;
+    const off = document.createElement('canvas'), offCtx = off.getContext('2d');
+    let hover = null;
+    const HOVER = { shelf: [100, 110, 400, 440], deck: [145, 605, 260, 96], posters: [1075, 90, 370, 495], computer: [675, 465, 270, 237], book: [1075, 660, 230, 41] };
+    document.querySelectorAll('.hot').forEach((b) => { const key = [...b.classList].find((x) => x.startsWith('hot-'))?.slice(4); b.addEventListener('mouseenter', () => { hover = key; }); b.addEventListener('mouseleave', () => { if (hover === key) hover = null; }); b.addEventListener('focus', () => { hover = key; }); b.addEventListener('blur', () => { hover = null; }); });
+    let glow = 0, lastHover = null;
     const dark = document.createElement('canvas');
     const dctx = dark.getContext('2d');
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -195,16 +201,6 @@
         ctx.fillStyle = 'rgba(225, 215, 190, 0.35)'; ctx.fillRect(1086, 688, 208, 8);
         edge(() => rr(1080, 668, 220, 32, 3));
 
-        // mug and steam
-        ctx.fillStyle = '#1B2230'; rr(1400, 630, 54, 68, 6); ctx.fill(); edge(() => rr(1400, 630, 54, 68, 6));
-        ctx.strokeStyle = '#1B2230'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(1460, 660, 14, -1.3, 1.3); ctx.stroke();
-        if (!reduce) for (let s = 0; s < 2; s++) {
-            const ph = (t * 0.35 + s * 0.5) % 1;
-            ctx.strokeStyle = `rgba(200, 210, 225, ${0.18 * Math.sin(ph * Math.PI)})`; ctx.lineWidth = 2;
-            ctx.beginPath();
-            for (let q = 0; q <= 1; q += 0.1) { const sx = 1418 + s * 18 + Math.sin(q * 6 + t * 2 + s) * 5, sy = 625 - q * 60 - ph * 20; q === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy); }
-            ctx.stroke();
-        }
     }
 
     function drawDarkness(t) {
@@ -249,6 +245,25 @@
         drawPorthole(t);
         drawDesk(t);
         drawDarkness(t);
+        // the hovered thing lights up, as if the candle caught it: redraw just it, brighter, on top of the dark
+        glow += ((hover ? 1 : 0) - glow) * 0.18;
+        if (hover && HOVER[hover]) lastHover = hover;
+        if (glow > 0.02 && lastHover) {
+            if (off.width !== cv.width || off.height !== cv.height) { off.width = cv.width; off.height = cv.height; }
+            offCtx.setTransform(1, 0, 0, 1, 0, 0); offCtx.clearRect(0, 0, off.width, off.height);
+            offCtx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+            const [x, y, w, h] = HOVER[lastHover];
+            offCtx.save(); offCtx.beginPath(); offCtx.rect(x, y, w, h); offCtx.clip();
+            ctx = offCtx;
+            if (lastHover === 'shelf') drawShelf(); else if (lastHover === 'posters') drawPosters(); else drawDesk(t);
+            ctx = mainCtx;
+            offCtx.restore();
+            mainCtx.save(); mainCtx.setTransform(1, 0, 0, 1, 0, 0);
+            mainCtx.globalAlpha = glow;
+            mainCtx.filter = 'brightness(1.45) saturate(1.1) drop-shadow(0 0 14px rgba(232, 200, 112, 0.45))';
+            mainCtx.drawImage(off, 0, 0);
+            mainCtx.restore();
+        }
         requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

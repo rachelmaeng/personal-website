@@ -64,3 +64,17 @@ body.cabin-page { background: #0E1522; }
 .hot:hover::after, .hot:focus-visible::after { transform: none; }
 .hot:hover { filter: none; }
 .hot-posters::after { inset: -10px; }
+
+/* no footer on the cabin page; the room is the page */
+.cabin-page .site-footer { display: none; }
+.hot-mug { display: none; }
+
+/* hover: the thing itself brightens, as if the candle caught it; no border, no blob */
+.hot::after { display: none; }
+.hot {
+    border-radius: 14px;
+    transition: backdrop-filter 0.35s ease, -webkit-backdrop-filter 0.35s ease;
+    -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+}
+.hot:hover, .hot:focus-visible { -webkit-backdrop-filter: none; backdrop-filter: none; }

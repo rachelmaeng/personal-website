@@ -248,7 +248,10 @@
             function align() {
                 if (innerWidth < 768) { content.style.bottom = ''; return; }
                 const hz = innerHeight * 0.72;
-                const top = hz - 3 - (tag.offsetTop + tag.offsetHeight);
+                // put the text's baseline exactly on the horizon line
+                const cs = getComputedStyle(tag), fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs * 1.7;
+                const baselineFromBottom = (lh - fs) / 2 + fs * 0.24;
+                const top = hz + baselineFromBottom - (tag.offsetTop + tag.offsetHeight);
                 content.style.bottom = (innerHeight - top - content.offsetHeight) + 'px';
             }
             addEventListener('resize', align);
