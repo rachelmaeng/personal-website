@@ -162,12 +162,12 @@
             colorCv = document.createElement('canvas'); colorCv.width = W * dpr; colorCv.height = H * dpr;
             const p = colorCv.getContext('2d'); p.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); p.filter = 'blur(4px)';
             const wash = (x, y, w, h, rgb, a) => { p.fillStyle = `rgba(${rgb},${a})`; p.beginPath(); p.roundRect(x, y, w, h, 8); p.fill(); };
-            wash(0, 60, 1600, 640, '222, 196, 160', 0.35);        // warm wood wall
-            wash(0, 700, 1600, 300, '190, 150, 110', 0.4);        // desk
+            wash(0, 60, 1600, 640, '215, 180, 135', 0.5);        // warm wood wall
+            wash(0, 700, 1600, 300, '175, 125, 80', 0.55);        // desk
             wash(110, 120, 380, 420, '200, 160, 120', 0.35);      // shelf
-            p.fillStyle = 'rgba(120, 160, 205, 0.45)'; p.fillRect(665, 115, 270, 257); // window sky and sea
+            p.fillStyle = 'rgba(80, 125, 195, 0.6)'; p.fillRect(665, 115, 270, 257); // window sky and sea
             p.beginPath(); p.rect(647, 97, 306, 293); p.rect(665, 115, 270, 257); p.fillStyle = 'rgba(205, 165, 110, 0.5)'; p.fill('evenodd'); wash(631, 390, 338, 14, '195, 155, 105', 0.55); // window frame and sill
-            wash(1080, 668, 220, 32, '190, 80, 70', 0.6);         // red book
+            wash(1080, 668, 220, 32, '190, 55, 50', 0.8);         // red book
             wash(150, 610, 250, 90, '150, 160, 175', 0.4);        // tape deck
             wash(715, 505, 190, 140, '120, 190, 160', 0.35);      // screen
             wash(681, 473, 258, 222, '225, 215, 190', 0.35);      // monitor
@@ -189,7 +189,13 @@
         S.line(ctx, px - r, hz, px + r, hz, ow(1.2));
         const ix = px - 60;
         S.poly(ctx, [[ix - 70, hz], [ix - 30, hz - 14], [ix + 20, hz - 12], [ix + 70, hz]], ow(1.2));
-        for (const [tx, tr] of [[-50, 7], [-36, 8], [-22, 6]]) S.circle(ctx, ix + tx, hz - 22, tr, ow(1));
+        // two little trees: a trunk and a bumpy canopy
+        for (const [tx, s] of [[-44, 1], [-26, 0.8]]) {
+            S.line(ctx, ix + tx, hz - 11, ix + tx, hz - 22 * s, ow(1));
+            const cy = hz - 28 * s, pts = [];
+            for (let a = 0; a <= 6.4; a += 0.5) { const rr = 8 * s * (1 + 0.18 * Math.sin(a * 5)); pts.push([ix + tx + Math.cos(a) * rr * 0.9, cy + Math.sin(a) * rr]); }
+            S.path(ctx, pts, ow(0.9));
+        }
         const lx = ix + 30, ltop = hz - 70;
         S.poly(ctx, [[lx - 7, hz - 12], [lx - 4, ltop], [lx + 4, ltop], [lx + 7, hz - 12]], ow(1.2));
         S.rect(ctx, lx - 5, ltop - 9, 10, 9, ow(1));

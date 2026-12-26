@@ -451,3 +451,6 @@ body.page-writing { --text: #1C1E2A; --text-2: #2E3242; --text-3: #4A4F66; }
 body.page-writing .simple-list { margin-top: 0.5rem; }
 body.page-writing .list-item-link { padding: 1.25rem 0; }
 @media (max-width: 640px) { .content-page { padding-top: 5rem; padding-bottom: 9rem; } }
+/* tighter gap under the nav */
+.content-page { padding-top: 4.5rem; }
+.board { max-width: 540px; }

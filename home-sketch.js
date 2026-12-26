@@ -9,7 +9,7 @@
     let W, H, paperCv, inkCv, hz, LH;
     const narrow = () => W < 768;
 
-    let ROCKS = [], BOATS = [], BOAT_IMG = [], G = {}, colorCv = null;
+    let ROCKS = [], BOATS = [], BOAT_IMG = [], G = {}, colorCv = null, LINE = null;
     const COLOR = true;
     const LEAVES = [];
     function layout() {
@@ -137,7 +137,7 @@
         // a twiggy tree beside the cottage
         S.seed(40);
         LEAVES.length = 0;
-        const tx = left + 60;
+        const tx = left + 125;
         const twig = (x, y, len, ang, depth) => {
             const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
             S.line(c, x, y, x2, y2, { w: 0.6 + depth * 0.3, passes: 1, over: 1, breaks: false });
@@ -196,6 +196,27 @@
         S.line(c, lx, ly0 - lh - 13, lx, ly0 - lh - 26, { w: 1 });
         S.circle(c, lx, ly0 - lh - 15, 1.6, { w: 0.8, passes: 1 });
         LH.lamp = [lx, ly0 - lh / 2];
+
+        // a tall cliff at the left edge with a little house on top, and a laundry line strung to the lighthouse
+        S.seed(120);
+        const ctop = H * (n ? 0.34 : 0.3), cx1 = W * (n ? 0.16 : 0.12), cface = [];
+        for (let i = 0; i <= 10; i++) { const t = i / 10; cface.push([cx1 + Math.sin(t * 9) * 8 + t * 26 + S.j(4), ctop + (hz - ctop) * t]); }
+        S.path(c, [[-20, ctop + 4], [cx1 * 0.4, ctop - 3], [cx1 - 6, ctop]], { w: 1.3, passes: 2 });
+        S.path(c, [[cx1 - 6, ctop], ...cface], { w: 1.4, passes: 2 });
+        for (let i = 0; i < 7; i++) { const y = ctop + 30 + i * (hz - ctop - 40) / 7, x = cx1 * (0.3 + S.R() * 0.5); S.path(c, [[x, y], [x + S.j(8), y + 24], [x + 6 + S.j(6), y + 46]], { w: 0.8, alpha: 0.7 }); }
+        for (let i = 0; i < 40; i++) { const y = ctop + 20 + S.R() * (hz - ctop - 30), x = cx1 - 24 + S.R() * 34; S.line(c, x, y, x + 6, y + 8, { w: 0.6, passes: 1, alpha: 0.5, over: 0, breaks: false }); }
+        for (let i = 0; i < 14; i++) { const x = S.R() * (cx1 - 10), y = ctop + S.j(2); S.line(c, x, y, x + S.j(2), y - 4 - S.R() * 5, { w: 0.7, passes: 1, alpha: 0.7, over: 0, breaks: false }); }
+        const hx = cx1 * 0.5, hw = Math.min(56, W * 0.04), hh = hw * 0.7;
+        S.rect(c, hx - hw / 2, ctop - hh, hw, hh, { w: 1.2 });
+        S.poly(c, [[hx - hw / 2 - 5, ctop - hh], [hx, ctop - hh - hw * 0.55], [hx + hw / 2 + 5, ctop - hh]], { w: 1.3 });
+        S.rect(c, hx - hw * 0.25, ctop - hh * 0.65, hw * 0.2, hh * 0.3, { w: 0.9, passes: 1 });
+        S.rect(c, hx + hw * 0.08, ctop - hh * 0.6, hw * 0.18, hh * 0.6, { w: 0.9, passes: 1 });
+        const pole = [hx + hw / 2 + 12, ctop];
+        S.line(c, pole[0], pole[1], pole[0], pole[1] - hh * 1.4, { w: 1.1 });
+        LINE = { ax: pole[0], ay: pole[1] - hh * 1.4, bx: lx - gw / 2, by: galY - 6, sag: 46 };
+        Object.assign(G, { ctop, cx1, cface, hx, hw, hh });
+        c.strokeStyle = S.INK; c.lineWidth = 1; c.beginPath(); c.moveTo(LINE.ax, LINE.ay);
+        c.quadraticCurveTo((LINE.ax + LINE.bx) / 2, Math.max(LINE.ay, LINE.by) + LINE.sag, LINE.bx, LINE.by); c.stroke();
         Object.assign(G, { lx, base, galY, bw, tw, gw, lw, lh, ly0, cx, cw, ch, left, right, drop, tx, hx0, hx1 });
         // two dark bands, scribbled in
         for (const [t1, t2] of [[0.34, 0.42], [0.62, 0.7]]) {
@@ -298,34 +319,43 @@
         S.seed(500);
         const m = -60; // let the big washes run off the page so they never look like a box
         // sky: one wash fading from blue through rose to a warm glow at the horizon
-        paint(c, rectPts(-200, -200, W + 200, hz + 3, 0), [[160, 190, 225, 0], [205, 185, 220, 0.4], [242, 180, 182, 0.7], [250, 205, 150, 1]], 0.55, 0, { sharp: true });
+        paint(c, rectPts(-200, -200, W + 200, hz + 3, 0), [[110, 160, 220, 0], [175, 165, 215, 0.38], [240, 160, 165, 0.68], [250, 185, 110, 1]], 0.8, 0, { sharp: true });
         // a second, smaller wash of rose drifting across, like the reference
         // sea: pale blue to deeper teal, then a few soft streaks
-        paint(c, rectPts(-200, hz - 1, W + 200, H + 200, 0), [[175, 205, 225, 0], [120, 175, 200, 1]], 0.5, 0, { sharp: true });
-        for (let i = 0; i < 6; i++) {
-            const y = hz + 20 + (H - hz - 60) * (i / 6) + S.j(10), x0 = m + S.R() * W * 0.4, x1 = Math.min(W - m, x0 + W * (0.25 + S.R() * 0.4));
-            paint(c, band(x0, x1, y, y + 8 + S.R() * 10, 3, 80), i % 2 ? [70, 135, 180] : [70, 160, 165], 0.2, 4, { rim: false });
+        paint(c, rectPts(-200, hz - 1, W + 200, H + 200, 0), [[120, 175, 215, 0], [55, 125, 175, 1]], 0.72, 0, { sharp: true });
+        for (let i = 0; i < 14; i++) {
+            const y = hz + 16 + (H - hz - 40) * (i / 14) + S.j(8), x0 = -20 + S.R() * W * 0.7, x1 = Math.min(W + 20, x0 + W * (0.08 + S.R() * 0.25));
+            const th = 2 + S.R() * 3;
+            paint(c, band(x0, x1, y, y + th, 0.6, 30), i % 2 ? [45, 105, 170] : [40, 140, 150], 0.22, 0, { sharp: true });
         }
         // far hills
-        paint(c, band(g.hx0, g.hx1, (x) => hz - Math.sin(((x - g.hx0) / (g.hx1 - g.hx0)) * Math.PI) * 30, hz, 3, 60), [150, 145, 180], 0.35, 0, { sharp: true });
+        paint(c, band(g.hx0, g.hx1, (x) => hz - Math.sin(((x - g.hx0) / (g.hx1 - g.hx0)) * Math.PI) * 30, hz, 3, 60), [120, 115, 165], 0.5, 0, { sharp: true });
         // the island: ochre rock, cool shadow on the right, green grass on top
         const L = g.left, Rr = g.right, b = g.base;
-        paint(c, [[L + 30, b], [(L + Rr) / 2, b - 2], [Rr - 30, b], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [(L + Rr) / 2, hz + 2], [L - 34, hz], [L - 10, b + g.drop * 0.6], [L + 10, b + g.drop * 0.25]], [[215, 180, 120, 0], [190, 150, 105, 1]], 0.6, 0, { sharp: true });
-        paint(c, [[Rr - 40, b + 14], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [Rr + 10, hz], [Rr - 30, b + g.drop * 0.5]], [110, 115, 145], 0.3, 0, { sharp: true });
-        paint(c, band(L + 32, Rr - 32, b - 7, b + 3, 1, 60), [120, 170, 95], 0.55, 0, { sharp: true });
+        paint(c, [[L + 30, b], [(L + Rr) / 2, b - 2], [Rr - 30, b], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [(L + Rr) / 2, hz + 2], [L - 34, hz], [L - 10, b + g.drop * 0.6], [L + 10, b + g.drop * 0.25]], [[215, 170, 100, 0], [175, 125, 80, 1]], 0.8, 0, { sharp: true });
+        paint(c, [[Rr - 40, b + 14], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [Rr + 10, hz], [Rr - 30, b + g.drop * 0.5]], [85, 85, 125], 0.45, 0, { sharp: true });
+        paint(c, band(L + 32, Rr - 32, b - 7, b + 3, 1, 60), [95, 155, 70], 0.75, 0, { sharp: true });
         // the tree, a soft green cloud of leaves
         for (const [x, y] of LEAVES) { c.save(); c.globalCompositeOperation = 'multiply'; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = 'rgba(120, 165, 85, 0.75)'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); c.restore(); }
+        // left cliff: grey-violet rock with an ochre face, green on top; the little house
+        if (g.cface) {
+            paint(c, [[-40, g.ctop + 2], [g.cx1 - 6, g.ctop], ...g.cface, [-40, hz]], [[150, 140, 165, 0], [120, 110, 140, 1]], 0.7, 0, { sharp: true });
+            paint(c, [[g.cx1 * 0.55, g.ctop + 10], [g.cx1 - 6, g.ctop], ...g.cface, [g.cx1 * 0.6, hz]], [200, 160, 100], 0.4, 0, { sharp: true });
+            paint(c, [[-40, g.ctop - 4], [g.cx1 - 4, g.ctop - 3], [g.cx1 - 8, g.ctop + 9], [-40, g.ctop + 10]], [95, 155, 70], 0.75, 0, { sharp: true });
+            paint(c, [[g.hx - g.hw / 2 - 4, g.ctop - g.hh], [g.hx, g.ctop - g.hh - g.hw * 0.55 + 2], [g.hx + g.hw / 2 + 4, g.ctop - g.hh]], [70, 120, 190], 0.8, 0, { sharp: true });
+            paint(c, [[g.hx - g.hw / 2, g.ctop - g.hh], [g.hx + g.hw / 2, g.ctop - g.hh], [g.hx + g.hw / 2, g.ctop], [g.hx - g.hw / 2, g.ctop]], [245, 215, 140], 0.6, 0, { sharp: true });
+        }
         // cottage
-        paint(c, [[g.cx - g.cw / 2 - 5, b - g.ch - 1], [g.cx - g.cw * 0.05, b - g.ch - g.cw * 0.42 + 3], [g.cx + g.cw / 2 + 3, b - g.ch - 1]], [200, 100, 80], 0.6, 0, { sharp: true });
+        paint(c, [[g.cx - g.cw / 2 - 5, b - g.ch - 1], [g.cx - g.cw * 0.05, b - g.ch - g.cw * 0.42 + 3], [g.cx + g.cw / 2 + 3, b - g.ch - 1]], [200, 75, 60], 0.82, 0, { sharp: true });
         paint(c, [[g.cx - g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b], [g.cx - g.cw / 2, b]], [240, 225, 190], 0.4, 0, { sharp: true });
         // lighthouse: red bands, a warm lantern, a red cap
         for (const [t1, t2] of [[0.34, 0.42], [0.62, 0.7]]) {
             const y1 = b + (g.galY - b) * t1, y2 = b + (g.galY - b) * t2;
             const h1 = g.bw / 2 + (g.tw / 2 - g.bw / 2) * t1, h2 = g.bw / 2 + (g.tw / 2 - g.bw / 2) * t2;
-            paint(c, [[g.lx - h1 + 2, y1], [g.lx + h1 - 2, y1], [g.lx + h2 - 2, y2], [g.lx - h2 + 2, y2]], [205, 75, 70], 0.65, 0, { sharp: true });
+            paint(c, [[g.lx - h1 + 2, y1], [g.lx + h1 - 2, y1], [g.lx + h2 - 2, y2], [g.lx - h2 + 2, y2]], [205, 45, 45], 0.85, 0, { sharp: true });
         }
-        paint(c, [[g.lx - g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0 - g.lh], [g.lx - g.lw / 2, g.ly0 - g.lh]], [250, 210, 100], 0.7, 0, { sharp: true });
-        paint(c, [[g.lx - g.lw / 2 - 2, g.ly0 - g.lh], [g.lx, g.ly0 - g.lh - 13], [g.lx + g.lw / 2 + 2, g.ly0 - g.lh]], [195, 80, 70], 0.55, 0, { sharp: true });
+        paint(c, [[g.lx - g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0 - g.lh], [g.lx - g.lw / 2, g.ly0 - g.lh]], [250, 200, 70], 0.9, 0, { sharp: true });
+        paint(c, [[g.lx - g.lw / 2 - 2, g.ly0 - g.lh], [g.lx, g.ly0 - g.lh - 13], [g.lx + g.lw / 2 + 2, g.ly0 - g.lh]], [190, 55, 50], 0.75, 0, { sharp: true });
         // shade on the tower's right side
         paint(c, [[g.lx + g.bw * 0.15, b], [g.lx + g.bw / 2, b], [g.lx + g.tw / 2, g.galY], [g.lx + g.tw * 0.1, g.galY]], [150, 160, 190], 0.25, 0, { sharp: true });
     }
@@ -394,6 +424,25 @@
                 if (box && x + len > box.left - 14 && x < box.right + 14 && y > box.top - 8 && y < box.bottom + 8) continue;
                 S.line(ctx, x, y, x + len, y + S.j(1.5), { w: 0.9, passes: 1, alpha: 0.35 + d * 0.25, jit: 0.8, breaks: true, over: 2 });
                 if (S.R() < 0.4) S.line(ctx, x + len * 0.3, y + 4, x + len * 0.8, y + 4, { w: 0.7, passes: 1, alpha: 0.3, jit: 0.6, over: 1 });
+            }
+        }
+        // laundry on the line, fluttering
+        if (LINE) {
+            const { ax, ay, bx, by, sag } = LINE, mx = (ax + bx) / 2, my = Math.max(ay, by) + sag;
+            const COLS = [[200, 70, 70], [240, 190, 70], [90, 140, 200], [130, 175, 100], [200, 110, 160], [235, 140, 80]];
+            const n = 9;
+            for (let i = 1; i < n; i++) {
+                const u = i / n, x = (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * mx + u * u * bx, y = (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * my + u * u * by;
+                const sway = reduce ? 0 : Math.sin(t * 1.8 + i * 0.9) * 0.12, fw = 12 + (i % 3) * 2, fh = 15 + (i % 2) * 5;
+                ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
+                const col = COLS[i % COLS.length];
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},0.7)`;
+                ctx.beginPath(); ctx.moveTo(-fw / 2, 0); ctx.lineTo(fw / 2, 0); ctx.lineTo(fw / 2 - 2, fh); ctx.lineTo(-fw / 2 + 1, fh - 2); ctx.closePath(); ctx.fill();
+                ctx.globalCompositeOperation = 'source-over';
+                S.seed(300 + i);
+                S.poly(ctx, [[-fw / 2, 0], [fw / 2, 0], [fw / 2 - 2, fh], [-fw / 2 + 1, fh - 2]], { w: 0.9, passes: 1, closed: true, breaks: false, over: 1 });
+                ctx.restore();
             }
         }
         // chimney smoke: a loose ink curl
