@@ -29,7 +29,9 @@
     addEventListener('resize', size);
     size();
 
+    const accents = [];
     function buildInk() {
+        accents.length = 0;
         inkCv = document.createElement('canvas'); inkCv.width = W * dpr; inkCv.height = H * dpr;
         const c = inkCv.getContext('2d');
         c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
@@ -70,10 +72,26 @@
         const P = [[1090, 130, 150, 220, -0.05], [1280, 105, 150, 220, 0.03], [1200, 380, 130, 190, 0.06]];
         P.forEach(([x, y, w, h, rot], i) => {
             c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot);
-            const im = posters[i];
-            if (im.complete && im.naturalWidth) {
-                c.save(); c.globalCompositeOperation = 'multiply'; c.filter = 'grayscale(1) contrast(1.15) brightness(1.1)'; c.globalAlpha = 0.75;
-                c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
+            // each poster is its own little ink drawing, with one watercolor accent
+            const lw = (v) => ({ w: v / Math.max(0.6, k), jit: 1, passes: 1 });
+            S.rect(c, -w / 2 + 8, -h / 2 + 8, w - 16, h - 16, lw(0.8));
+            if (i === 0) { // a rose on a dark field: the godfather
+                S.hatch(c, () => { c.beginPath(); c.rect(-w / 2 + 8, -h / 2 + 8, w - 16, h - 16); }, 0.8, 4, { bounds: [-w / 2, -h / 2, w, h], alpha: 0.55, w: 0.7 });
+                c.fillStyle = '#F2EBDD'; c.beginPath(); c.arc(0, -10, 30, 0, 7); c.fill();
+                for (let q = 0; q < 4; q++) S.circle(c, 0, -10, 8 + q * 6, { ...lw(1.1), ry: 7 + q * 5.5 });
+                S.line(c, 0, 20, -6, 80, lw(1.3)); S.poly(c, [[-4, 50], [-22, 40], [-6, 46]], lw(1));
+                accents.push(['circle', x + w / 2, y + h / 2 - 10, 30, [200, 70, 70]]);
+            } else if (i === 1) { // a heron standing in reeds
+                S.poly(c, [[-10, 70], [-6, 20], [-14, -10], [-4, -40], [10, -46], [30, -40], [12, -36], [2, -30], [6, 0], [16, 20], [0, 30], [-6, 20]], lw(1.2));
+                S.line(c, -6, 30, -12, 85, lw(1)); S.line(c, 0, 30, 4, 85, lw(1));
+                for (let r = -50; r <= 55; r += 12) S.line(c, r, 85, r + 6, 50 + Math.abs(r) % 20, lw(0.8));
+                S.circle(c, 30, -70, 14, lw(1));
+                accents.push(['circle', x + w / 2 + 30, y + h / 2 - 70, 14, [242, 196, 70]]);
+            } else { // two figures under city lights: oldboy
+                for (let b = 0; b < 5; b++) { const bx = -50 + b * 22, bh = 50 + (b * 37) % 60; S.rect(c, bx, -80 + (110 - bh), 18, bh, lw(0.9)); }
+                S.circle(c, -10, 20, 6, lw(1)); S.line(c, -10, 26, -10, 60, lw(1.2)); S.line(c, -10, 60, -16, 82, lw(1)); S.line(c, -10, 60, -4, 82, lw(1));
+                S.circle(c, 12, 22, 6, lw(1)); S.line(c, 12, 28, 12, 60, lw(1.2)); S.line(c, 12, 60, 6, 82, lw(1)); S.line(c, 12, 60, 18, 82, lw(1));
+                accents.push(['rect', x + 14, y + 24, w - 28, 70, [200, 90, 140]]);
             }
             S.rect(c, -w / 2 - 6, -h / 2 - 6, w + 12, h + 12, o(1.3));
             // tape
@@ -164,6 +182,10 @@
         // the porthole beam has to be clipped, so draw it as its own shape
         S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(bx, by, 8 + kk, 0, 7); }, { alpha: 0.7 });
 
+        for (const a of accents) {
+            if (a[0] === 'circle') S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(a[1], a[2], a[3] + kk, 0, 7); }, { alpha: 0.45, color: a[4] });
+            else S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.rect(a[1] + kk, a[2] + kk, a[3], a[4]); }, { alpha: 0.3, color: a[5] });
+        }
         // tape deck reels turning
         for (const rx of [205, 278]) {
             ctx.save(); ctx.translate(rx, 654); ctx.rotate(reduce ? 0 : t * 1.2);
