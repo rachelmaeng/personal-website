@@ -6,7 +6,7 @@
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const DPR = Math.min(window.devicePixelRatio || 1, 2);
-    const NIGHT = ['#0C1320', '#101828', '#141E30'];
+    const NIGHT = ['#0A0B0F', '#0F1B4A', '#1E3F9E'];
     const DIM = 0.45; // how far the sky leans back toward night behind text
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -51,6 +51,7 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, hy);
 
+        if (PAGE !== 'projects') drawHorizonGlow(ctx, w, hy, PAGE === 'writing' ? 0.6 : 0.9);
         // Stars: small and quiet, fewer in daylight
         const vis = PAGE === 'writing' ? 1.25 : PAGE === 'projects' ? Math.max(0.2, pal.stars * 0.6) : Math.max(0.3, pal.stars);
         for (const s of stars) {

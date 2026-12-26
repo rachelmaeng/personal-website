@@ -664,6 +664,7 @@ function animate() {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W(), H() * HORIZON());
 
+    drawHorizonGlow(ctx, W(), H() * HORIZON());
     drawStars(time);
     drawShootingStars(ctx, W(), H() * (HORIZON() - 0.1), pal.stars);
     drawClouds(ctx, W(), H() * HORIZON(), pal.day, time);

@@ -3,17 +3,17 @@
 // ===== TIME-OF-DAY SKY =====
 // Keyframes by Austin hour: sky top / middle / horizon, how visible the stars are, ocean color.
 const SKY_KEYS = [
-    { h: 0,    sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
-    { h: 4.5,  sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
-    { h: 5.75, sky: ['#111830', '#1E2244', '#3E3050'], stars: 0.8,  ocean: '#141B28' },
+    { h: 0,    sky: ['#0A0B0F', '#0F1B4A', '#1E3F9E'], stars: 1.0,  ocean: '#0C1228' },
+    { h: 4.5,  sky: ['#0A0B0F', '#0F1B4A', '#1E3F9E'], stars: 1.0,  ocean: '#0C1228' },
+    { h: 5.75, sky: ['#0C0F22', '#142A6A', '#3A4FA0'], stars: 0.8,  ocean: '#0E1534' },
     { h: 6.75, sky: ['#1A2546', '#45395E', '#B97E6A'], stars: 0.5,  ocean: '#1C2232' },
-    { h: 8,    sky: ['#14284A', '#22406A', '#4A6890'], stars: 0.4,  ocean: '#18283A' },
-    { h: 12,   sky: ['#132748', '#213E68', '#46658C'], stars: 0.35, ocean: '#17273A' },
-    { h: 16.5, sky: ['#142646', '#243E66', '#5A6A88'], stars: 0.35, ocean: '#182739' },
+    { h: 8,    sky: ['#0E1A45', '#1A42AC', '#4577D2'], stars: 0.4,  ocean: '#122656' },
+    { h: 12,   sky: ['#0F1C4A', '#1A42AC', '#4577D2'], stars: 0.35, ocean: '#132A5C' },
+    { h: 16.5, sky: ['#101C48', '#1D44A8', '#5280CC'], stars: 0.35, ocean: '#142A58' },
     { h: 18,   sky: ['#202A4E', '#5E3F64', '#C98462'], stars: 0.4,  ocean: '#23263A' },
-    { h: 19.25,sky: ['#141B34', '#2C2A4E', '#5A3A56'], stars: 0.7,  ocean: '#161C2A' },
-    { h: 20.5, sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
-    { h: 24,   sky: ['#0C1320', '#101828', '#141E30'], stars: 1.0,  ocean: '#121A24' },
+    { h: 19.25,sky: ['#0C0F22', '#142A6A', '#3A4FA0'], stars: 0.7,  ocean: '#0E1534' },
+    { h: 20.5, sky: ['#0A0B0F', '#0F1B4A', '#1E3F9E'], stars: 1.0,  ocean: '#0C1228' },
+    { h: 24,   sky: ['#0A0B0F', '#0F1B4A', '#1E3F9E'], stars: 1.0,  ocean: '#0C1228' },
 ];
 
 // How much "daytime" there is, 0 at night to 1 at midday: drives clouds and water glints
@@ -233,3 +233,14 @@ document.addEventListener('click', (e) => {
     style.textContent = css;
     document.head.appendChild(style);
 })();
+
+// Blue Crossing: a thin band of brighter blue right at the horizon, fading up into the dark
+function drawHorizonGlow(ctx, w, hy, strength = 1) {
+    const band = Math.max(60, hy * 0.18);
+    const g = ctx.createLinearGradient(0, hy - band, 0, hy);
+    g.addColorStop(0, 'rgba(69, 119, 210, 0)');
+    g.addColorStop(0.7, `rgba(69, 119, 210, ${0.22 * strength})`);
+    g.addColorStop(1, `rgba(215, 236, 244, ${0.28 * strength})`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, hy - band, w, band);
+}
