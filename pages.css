@@ -415,3 +415,24 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 .page-head { font-size: 1.05rem; font-weight: 500; transform: none; }
 .recipe-index .hand { font-size: 0.95rem; }
 .content-section .signature { display: none; }
+
+/* ===== Sketch paper theme: ink on cream ===== */
+:root {
+    --bg: #F2EBDD; --text: #24221F; --text-2: #4A4640; --text-3: #7A7268;
+    --line: rgba(36, 34, 31, 0.14); --accent: #B07A12;
+}
+body { background: #F2EBDD; color: var(--text-2); }
+.site-name, .page-title, .list-item-title { color: var(--text); text-shadow: none; }
+.content-section p { color: var(--text-2); text-shadow: none; }
+.site-nav a { color: var(--text-3); }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--text); }
+.site-nav a[aria-current="page"]::after { background: #E0AE3A; box-shadow: none; }
+.list-item-link:hover .list-item-title { color: var(--accent); }
+.text-link { color: var(--text); text-decoration-color: rgba(224, 174, 58, 0.9); text-decoration-thickness: 2px; }
+.tab.active { border-bottom-color: #E0AE3A; }
+.footer-content { color: var(--text-3); }
+.footer-links a, .footer-links button { color: var(--text-3); }
+.project-thumb { border-color: rgba(36, 34, 31, 0.2); box-shadow: 0 8px 20px rgba(60, 45, 20, 0.18); }
+.polaroid { box-shadow: 0 1px 1px rgba(0,0,0,0.12), 0 12px 26px rgba(60, 45, 20, 0.22); background: #FBF8F1; }
+.copy-feedback { background: #24221F; color: #F2EBDD; border-color: transparent; }
+::selection { background: rgba(224, 174, 58, 0.35); color: var(--text); }

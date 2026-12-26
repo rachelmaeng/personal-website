@@ -179,6 +179,21 @@
             .simple-nav { gap: 1.25rem; margin-bottom: 1rem; }
             .simple-nav a { font-size: 0.8rem; }
         }
+
+        /* sketch paper: ink text */
+        body { background: #F2EBDD; }
+        body::after { display: none; }
+        .main-name { color: #24221F; }
+        .korean-name { color: #8A6A2E; }
+        .tagline { color: #5C5750; font-weight: 400; }
+        .highlight { color: #24221F !important; text-decoration: underline; text-decoration-color: rgba(232, 180, 60, 0.8); text-decoration-thickness: 3px; text-underline-offset: 2px; }
+        .simple-nav a { color: #4A4640; }
+        .simple-nav a:hover { color: #B07A12; }
+        .social-icon { color: #4A4640; opacity: 0.75; }
+        .social-icon:hover { color: #B07A12; }
+        .copy-feedback { background: #24221F; color: #F2EBDD; }
+        #wish-card { background: rgba(242, 235, 221, 0.95) !important; }
+        #wish-card .wish-label { color: #24221F !important; }
     </style>
 </head>
 <body>
@@ -237,8 +252,9 @@
         </div>
     </main>
 
-    <script src="sky-extras.js?v=2"></script>
-    <script src="effects.js?v=111"></script>
+    <script src="sky-extras.js?v=3"></script>
+    <script src="sketch-lib.js?v=1"></script>
+    <script src="home-sketch.js?v=1"></script>
     <script>
         function copyEmail(event) {
             const email = 'rachelmaeng03@gmail.com';

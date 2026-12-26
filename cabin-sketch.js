@@ -1,0 +1,201 @@
+// Consuming: the boat cabin as an ink sketch on paper. Same layout as the coded cabin (1600 x 1000),
+// so the click spots line up. Color only where there's light: the candle flame and the lighthouse beam
+// in the porthole, as yellow watercolor.
+(function () {
+    const L = { w: 1600, h: 1000 };
+    const scene = document.getElementById('cabin');
+    const cv = document.getElementById('cabinCanvas');
+    const ctx = cv.getContext('2d');
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const S = Sketch;
+    const posters = [
+        'https://image.tmdb.org/t/p/w185/3bhkrj58Vtu7enYsRolD1fZdja1.jpg',
+        'https://image.tmdb.org/t/p/w185/f4oZTcfGrVTXKTWg157AwikXqmP.jpg',
+        'https://image.tmdb.org/t/p/w185/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg',
+    ].map((src) => { const i = new Image(); i.src = src; i.onload = () => { built = false; }; return i; });
+
+    let k = 1, W = 0, H = 0, paperCv, inkCv, built = false;
+    const PORT = { x: 800, y: 250, r: 135 };
+    const CANDLE = { x: 520, base: 698 };
+
+    function size() {
+        const r = scene.getBoundingClientRect();
+        W = r.width; H = r.height; k = W / L.w;
+        cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        paperCv = S.paper(W * dpr, H * dpr);
+        built = false;
+    }
+    addEventListener('resize', size);
+    size();
+
+    function buildInk() {
+        inkCv = document.createElement('canvas'); inkCv.width = W * dpr; inkCv.height = H * dpr;
+        const c = inkCv.getContext('2d');
+        c.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+        S.seed(7);
+        const o = (w = 1.4) => ({ w: w / Math.max(0.6, k), jit: 1.4 });
+        // ceiling beam and planks
+        S.line(c, 0, 58, L.w, 58, o(1.6));
+        S.line(c, 0, 50, L.w, 50, o(1));
+        for (let y = 130; y < 700; y += 70) S.line(c, 0, y + S.j(2), L.w, y + S.j(2), { ...o(0.9), alpha: 0.35, passes: 1 });
+        for (let y = 60, n = 0; y < 700; y += 70, n++) for (let x = (n % 2) * 260 + 120; x < L.w; x += 520) S.line(c, x, y, x + S.j(2), y + 70, { ...o(0.9), alpha: 0.3, passes: 1 });
+
+        // porthole ring and bolts
+        S.circle(c, PORT.x, PORT.y, PORT.r, o(1.6));
+        S.circle(c, PORT.x, PORT.y, PORT.r + 24, o(1.6));
+        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; S.circle(c, PORT.x + Math.cos(a) * (PORT.r + 12), PORT.y + Math.sin(a) * (PORT.r + 12), 4, { ...o(1), passes: 1 }); }
+        S.hatch(c, () => { c.beginPath(); c.arc(PORT.x, PORT.y, PORT.r + 24, 0, 7); c.arc(PORT.x, PORT.y, PORT.r, 0, 7, true); }, 0.8, 7, { bounds: [PORT.x - 170, PORT.y - 170, 340, 340], alpha: 0.35, w: 0.8 });
+
+        // shelf with cassettes lying flat
+        const sx = 110, sy = 120, sw = 380, sh = 420;
+        S.rect(c, sx, sy, sw, sh, o(1.6));
+        for (let row = 0; row < 3; row++) {
+            const y0 = sy + 24 + row * 132, hh = 104;
+            S.line(c, sx + 6, y0 + hh + 2, sx + sw - 6, y0 + hh + 2, o(1.4));
+            S.line(c, sx + 6, y0 + hh + 8, sx + sw - 6, y0 + hh + 8, { ...o(1), passes: 1 });
+            for (let col = 0; col < 3; col++) {
+                const n = [6, 4, 5, 3, 6, 5, 5, 6, 2][row * 3 + col];
+                const x0 = sx + 30 + col * 112;
+                for (let i = 0; i < n; i++) {
+                    const cy = y0 + hh - (i + 1) * 15, cw = 96 - (i % 2) * 4, cx = x0 + (i % 2) * 2 + S.j(2);
+                    S.rect(c, cx, cy, cw, 13, { ...o(1), passes: 1 });
+                    S.line(c, cx + 10, cy + 6.5, cx + 10 + cw * 0.5, cy + 6.5, { ...o(0.7), passes: 1, alpha: 0.55 });
+                    if ((i + col + row) % 3 === 0) S.hatch(c, () => { c.beginPath(); c.rect(cx, cy, cw, 13); }, -0.9, 4, { bounds: [cx, cy, cw, 13], alpha: 0.4, w: 0.6 });
+                }
+            }
+        }
+
+        // posters: grey prints taped up
+        const P = [[1090, 130, 150, 220, -0.05], [1280, 105, 150, 220, 0.03], [1200, 380, 130, 190, 0.06]];
+        P.forEach(([x, y, w, h, rot], i) => {
+            c.save(); c.translate(x + w / 2, y + h / 2); c.rotate(rot);
+            const im = posters[i];
+            if (im.complete && im.naturalWidth) {
+                c.save(); c.globalCompositeOperation = 'multiply'; c.filter = 'grayscale(1) contrast(1.15) brightness(1.1)'; c.globalAlpha = 0.75;
+                c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
+            }
+            S.rect(c, -w / 2 - 6, -h / 2 - 6, w + 12, h + 12, o(1.3));
+            // tape
+            c.fillStyle = 'rgba(230, 210, 160, 0.55)'; c.save(); c.rotate(-rot * 2); c.fillRect(-26, -h / 2 - 16, 52, 18); c.restore();
+            c.restore();
+        });
+
+        // desk, drawers
+        const top = 700;
+        S.line(c, 0, top, L.w, top, o(1.8));
+        S.line(c, 0, top + 18, L.w, top + 18, o(1.2));
+        for (const dx of [260, 1340]) { S.rect(c, dx - 150, top + 70, 300, 120, o(1.2)); S.circle(c, dx, top + 130, 6, { ...o(1), passes: 1 }); }
+        S.hatch(c, () => { c.beginPath(); c.rect(0, top + 18, L.w, L.h - top - 18); }, -0.7, 10, { bounds: [0, top, L.w, 300], alpha: 0.18, w: 0.8 });
+
+        // tape deck
+        S.rect(c, 150, 610, 250, 90, o(1.4));
+        S.rect(c, 172, 628, 140, 52, o(1.1));
+        S.circle(c, 360, 640, 5, { ...o(1), passes: 1 });
+        for (const bx of [330, 350, 370]) S.rect(c, bx - 6, 668, 12, 14, { ...o(0.9), passes: 1 });
+
+        // candle and holder
+        const { x: cx, base } = CANDLE;
+        S.circle(c, cx, base, 46, { ...o(1.3), ry: 9 });
+        S.circle(c, cx + 54, base - 8, 10, { ...o(1.1), passes: 1 });
+        S.poly(c, [[cx - 16, base - 4], [cx - 16, base - 120], [cx + 16, base - 120], [cx + 16, base - 4]], o(1.4));
+        S.circle(c, cx, base - 120, 16, { ...o(1), ry: 4, passes: 1 });
+        S.poly(c, [[cx + 8, base - 120], [cx + 12, base - 100], [cx + 9, base - 88]], { ...o(1), passes: 1 });
+        S.line(c, cx, base - 121, cx + 1, base - 131, o(1.4));
+
+        // computer
+        const X = 715, Y = 505, w = 190, h = 140;
+        S.rect(c, X - 34, Y - 32, w + 68, h + 82, o(1.6));
+        S.rect(c, X, Y, w, h, o(1.3));
+        S.hatch(c, () => { c.beginPath(); c.rect(X, Y, w, h); }, 0, 5, { bounds: [X, Y, w, h], alpha: 0.25, w: 0.7 });
+        S.rect(c, X + w / 2 - 30, Y + h + 50, 60, 18, o(1.1));
+        S.rect(c, X - 40, 690, w + 80, 26, o(1.2));
+        for (let kx = X - 30; kx < X + w + 30; kx += 14) S.line(c, kx, 694, kx, 712, { ...o(0.6), passes: 1, alpha: 0.5 });
+
+        // book
+        S.rect(c, 1080, 668, 220, 32, o(1.4));
+        for (let ly = 684; ly < 698; ly += 3) S.line(c, 1088, ly, 1292, ly, { ...o(0.6), passes: 1, alpha: 0.45 });
+        S.hatch(c, () => { c.beginPath(); c.rect(1080, 668, 220, 14); }, -0.8, 4, { bounds: [1080, 668, 220, 14], alpha: 0.6, w: 0.7 });
+
+        // mug
+        S.poly(c, [[1400, 630], [1404, 698], [1450, 698], [1454, 630]], o(1.4));
+        S.circle(c, 1427, 630, 27, { ...o(1.1), ry: 6, passes: 1 });
+        S.circle(c, 1462, 662, 14, { ...o(1.2), passes: 1 });
+        built = true;
+    }
+
+    const mouse = { x: -999, y: -999 };
+    addEventListener('pointermove', (e) => { const r = scene.getBoundingClientRect(); mouse.x = (e.clientX - r.left) / k; mouse.y = (e.clientY - r.top) / k; });
+
+    let boil = 0, last = 0;
+    function frame(now) {
+        const t = now / 1000;
+        if (!built) buildInk();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(paperCv, 0, 0); ctx.drawImage(inkCv, 0, 0);
+        ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+        if (!reduce && now - last > 170) { boil++; last = now; }
+        const ow = (w) => ({ w: w / Math.max(0.6, k), passes: 1 });
+
+        // inside the porthole: stars, the island, the lighthouse, drifting sea strokes
+        const { x: px, y: py, r } = PORT;
+        ctx.save(); ctx.beginPath(); ctx.arc(px, py, r - 3, 0, 7); ctx.clip();
+        const hz = py + 40 + (reduce ? 0 : Math.sin(t * 0.45) * 4);
+        S.seed(80 + boil % 3);
+        for (const [sx, sy, sr] of [[720, 160, 4], [770, 140, 3], [840, 170, 5], [890, 200, 3], [700, 220, 3], [860, 130, 3]]) S.star(ctx, sx, sy, sr, { ...ow(1), rot: sx });
+        S.line(ctx, px - r, hz, px + r, hz, ow(1.2));
+        const ix = px - 60;
+        S.poly(ctx, [[ix - 70, hz], [ix - 30, hz - 14], [ix + 20, hz - 12], [ix + 70, hz]], ow(1.2));
+        for (const [tx, tr] of [[-50, 7], [-36, 8], [-22, 6]]) S.circle(ctx, ix + tx, hz - 22, tr, ow(1));
+        const lx = ix + 30, ltop = hz - 70;
+        S.poly(ctx, [[lx - 7, hz - 12], [lx - 4, ltop], [lx + 4, ltop], [lx + 7, hz - 12]], ow(1.2));
+        S.rect(ctx, lx - 5, ltop - 9, 10, 9, ow(1));
+        S.poly(ctx, [[lx - 7, ltop - 9], [lx, ltop - 16], [lx + 7, ltop - 9]], ow(1));
+        for (let row = 0; row < 5; row++) {
+            const y = hz + 12 + row * 18, gap = 46, drift = reduce ? 0 : (t * (5 + row * 3)) % gap;
+            for (let x = px - r - gap + drift + (row % 2) * 20; x < px + r; x += gap) S.line(ctx, x, y, x + 14 + row * 3, y, { ...ow(0.9), alpha: 0.5 });
+        }
+        ctx.restore();
+        // the beam sweeping across the water, in watercolor
+        const ang = reduce ? -0.2 : Math.sin(t * 0.35) * 1.4 - 0.1, bx = lx, by = ltop - 5;
+        S.wash(ctx, (w, kk) => {
+            w.moveTo(bx, by); w.arc(bx, by, r * 2.2, ang - 0.17 - kk * 0.008, ang + 0.17 + kk * 0.008); w.closePath();
+        }, { alpha: 0.55, clip: (w) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(px, py, r - 3, 0, 7); } });
+        // the porthole beam has to be clipped, so draw it as its own shape
+        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(bx, by, 8 + kk, 0, 7); }, { alpha: 0.7 });
+
+        // tape deck reels turning
+        for (const rx of [205, 278]) {
+            ctx.save(); ctx.translate(rx, 654); ctx.rotate(reduce ? 0 : t * 1.2);
+            S.seed(90); S.circle(ctx, 0, 0, 13, ow(1));
+            for (let s = 0; s < 3; s++) { const a = s * 2.09; S.line(ctx, Math.cos(a) * 4, Math.sin(a) * 4, Math.cos(a) * 11, Math.sin(a) * 11, ow(0.9)); }
+            ctx.restore();
+        }
+        // mug steam
+        if (!reduce) {
+            ctx.strokeStyle = S.INK; ctx.lineWidth = 1 / Math.max(0.6, k);
+            for (let s = 0; s < 2; s++) {
+                const ph = (t * 0.35 + s * 0.5) % 1; ctx.globalAlpha = 0.7 * Math.sin(ph * Math.PI);
+                ctx.beginPath();
+                for (let q = 0; q <= 1; q += 0.08) { const sx = 1418 + s * 18 + Math.sin(q * 6 + t * 2 + s) * 5, sy = 620 - q * 60 - ph * 20; q ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+        }
+        // candle flame: ink outline, watercolor glow and color
+        const { x: cx, base } = CANDLE, fy = base - 132;
+        const sway = reduce ? 0 : Math.sin(t * 3.1) * 2.2 + Math.sin(t * 7.7) * 1.1;
+        const fl = 1 + (reduce ? 0 : Math.sin(t * 7.3) * 0.04 + Math.sin(t * 13.1) * 0.03);
+        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(cx, fy - 14, (260 + kk * 14) * fl, 0, 7); }, { alpha: 0.4, radial: [cx, fy - 14, 260 * fl] });
+        S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(cx, fy - 12, (60 + kk * 4) * fl, 0, 7); }, { alpha: 0.5, radial: [cx, fy - 12, 60 * fl] });
+        S.wash(ctx, (w) => {
+            w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+            w.moveTo(cx - 7, fy); w.quadraticCurveTo(cx - 9, fy - 14, cx + sway, fy - 30); w.quadraticCurveTo(cx + 9, fy - 14, cx + 7, fy); w.quadraticCurveTo(cx, fy + 6, cx - 7, fy);
+        }, { alpha: 0.9, color: [240, 170, 50] });
+        ctx.strokeStyle = S.INK; ctx.lineWidth = 1.2 / Math.max(0.6, k);
+        ctx.beginPath(); ctx.moveTo(cx - 7, fy); ctx.quadraticCurveTo(cx - 9, fy - 14, cx + sway, fy - 30); ctx.quadraticCurveTo(cx + 9, fy - 14, cx + 7, fy); ctx.quadraticCurveTo(cx, fy + 6, cx - 7, fy); ctx.stroke();
+
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+})();
