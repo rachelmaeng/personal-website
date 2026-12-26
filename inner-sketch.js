@@ -13,6 +13,18 @@
         cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
         hz = H * 0.88; lx = W * (W < 700 ? 0.86 : 0.9);
         paperCv = S.paper(W * dpr, H * dpr);
+        if (document.body.dataset.color !== 'off') {
+            // soft watercolor: a pale sunset sky fading out under the text, blue sea at the bottom
+            const p = paperCv.getContext('2d'); p.save(); p.setTransform(dpr, 0, 0, dpr, 0, 0);
+            p.globalCompositeOperation = 'multiply'; p.filter = 'blur(10px)';
+            const sky = p.createLinearGradient(0, 0, 0, hz);
+            sky.addColorStop(0, 'rgba(170, 195, 228, 0.35)'); sky.addColorStop(0.45, 'rgba(240, 200, 205, 0.18)'); sky.addColorStop(0.85, 'rgba(250, 210, 160, 0.32)'); sky.addColorStop(1, 'rgba(250, 205, 150, 0.4)');
+            p.fillStyle = sky; p.fillRect(-40, -40, W + 80, hz + 42);
+            const sea = p.createLinearGradient(0, hz, 0, H);
+            sea.addColorStop(0, 'rgba(160, 200, 222, 0.5)'); sea.addColorStop(1, 'rgba(110, 170, 198, 0.6)');
+            p.fillStyle = sea; p.fillRect(-40, hz + 1, W + 80, H - hz + 40);
+            p.restore();
+        }
         inkCv = document.createElement('canvas'); inkCv.width = W * dpr; inkCv.height = H * dpr;
         const c = inkCv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
         S.seed(41);

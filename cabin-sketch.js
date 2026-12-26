@@ -15,7 +15,7 @@
         'https://image.tmdb.org/t/p/w185/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg',
     ].map((src) => { const i = new Image(); i.src = src; i.onload = () => { built = false; }; return i; });
 
-    let k = 1, W = 0, H = 0, paperCv, inkCv, built = false;
+    let k = 1, W = 0, H = 0, paperCv, inkCv, built = false, colorCv = null;
     const PORT = { x: 800, y: 250, r: 135 };
     const CANDLE = { x: 520, base: 698 };
 
@@ -24,7 +24,7 @@
         W = r.width; H = r.height; k = W / L.w;
         cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
         paperCv = S.paper(W * dpr, H * dpr);
-        built = false;
+        built = false; colorCv = null;
     }
     addEventListener('resize', size);
     size();
@@ -150,7 +150,25 @@
         const t = now / 1000;
         if (!built) buildInk();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(paperCv, 0, 0); ctx.drawImage(inkCv, 0, 0);
+        ctx.drawImage(paperCv, 0, 0);
+        if (!colorCv) {
+            colorCv = document.createElement('canvas'); colorCv.width = W * dpr; colorCv.height = H * dpr;
+            const p = colorCv.getContext('2d'); p.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); p.filter = 'blur(4px)';
+            const wash = (x, y, w, h, rgb, a) => { p.fillStyle = `rgba(${rgb},${a})`; p.beginPath(); p.roundRect(x, y, w, h, 8); p.fill(); };
+            wash(0, 60, 1600, 640, '222, 196, 160', 0.35);        // warm wood wall
+            wash(0, 700, 1600, 300, '190, 150, 110', 0.4);        // desk
+            wash(110, 120, 380, 420, '200, 160, 120', 0.35);      // shelf
+            p.beginPath(); p.arc(800, 250, 135, 0, 7); p.fillStyle = 'rgba(120, 160, 205, 0.45)'; p.fill(); // porthole sea and sky
+            p.beginPath(); p.arc(800, 250, 159, 0, 7); p.arc(800, 250, 135, 0, 7, true); p.fillStyle = 'rgba(210, 170, 90, 0.5)'; p.fill(); // brass ring
+            wash(1080, 668, 220, 32, '190, 80, 70', 0.6);         // red book
+            wash(150, 610, 250, 90, '150, 160, 175', 0.4);        // tape deck
+            wash(715, 505, 190, 140, '120, 190, 160', 0.35);      // screen
+            wash(681, 473, 258, 222, '225, 215, 190', 0.35);      // monitor
+            for (const [x, y, rgb] of [[130, 140, '200,120,110'], [242, 270, '120,160,190'], [354, 404, '150,180,120'], [130, 404, '220,180,110'], [242, 140, '180,140,190']]) wash(x, y, 100, 90, rgb, 0.3); // cassette stacks
+            p.filter = 'none';
+        }
+        ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(colorCv, 0, 0); ctx.restore();
+        ctx.drawImage(inkCv, 0, 0);
         ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
         if (!reduce && now - last > 170) { boil++; last = now; }
         const ow = (w) => ({ w: w / Math.max(0.6, k), passes: 1 });

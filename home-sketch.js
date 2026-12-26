@@ -9,7 +9,7 @@
     let W, H, paperCv, inkCv, hz, LH;
     const narrow = () => W < 768;
 
-    let ROCKS = [], BOATS = [];
+    let ROCKS = [], BOATS = [], G = {}, colorCv = null;
     function layout() {
         W = innerWidth; H = innerHeight;
         cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -21,6 +21,8 @@
         paperCv = S.paper(W * dpr, H * dpr);
         inkCv = document.createElement('canvas'); inkCv.width = W * dpr; inkCv.height = H * dpr;
         drawStatic(inkCv.getContext('2d'));
+        colorCv = document.createElement('canvas'); colorCv.width = W * dpr; colorCv.height = H * dpr;
+        drawColor(colorCv.getContext('2d'));
         const m = document.getElementById('moon-link');
         if (m) { m.style.left = (W * 0.84 - 25) + 'px'; m.style.top = (H * 0.12 - 25) + 'px'; }
     }
@@ -191,6 +193,7 @@
         S.line(c, lx, ly0 - lh - 13, lx, ly0 - lh - 26, { w: 1 });
         S.circle(c, lx, ly0 - lh - 15, 1.6, { w: 0.8, passes: 1 });
         LH.lamp = [lx, ly0 - lh / 2];
+        Object.assign(G, { lx, base, galY, bw, tw, gw, lw, lh, ly0, cx, cw, ch, left, right, drop, tx, hx0, hx1 });
         // two dark bands, scribbled in
         for (const [t1, t2] of [[0.34, 0.42], [0.62, 0.7]]) {
             for (let y = base + (galY - base) * t1; y > base + (galY - base) * t2; y -= 2.4) {
@@ -218,6 +221,102 @@
         }
     }
 
+    // ---- watercolor washes, painted once under the ink ----
+    const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
+    // a soft band between two gently wavy edges
+    function band(x0, x1, yTop, yBot, rough, step = 110) {
+        const top = [], bot = [];
+        for (let x = x0; x <= x1 + 1; x += step) { top.push([x, (typeof yTop === 'function' ? yTop(x) : yTop) + S.j(rough)]); bot.push([x, (typeof yBot === 'function' ? yBot(x) : yBot) + S.j(rough)]); }
+        top[0][0] += S.j(6); bot[0][0] += S.j(6);
+        return [...top, ...bot.reverse()];
+    }
+    function smoothPath(t, pts) {
+        t.beginPath();
+        const n = pts.length;
+        const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        let m0 = mid(pts[n - 1], pts[0]); t.moveTo(m0[0], m0[1]);
+        for (let i = 0; i < n; i++) { const p = pts[i], m = mid(p, pts[(i + 1) % n]); t.quadraticCurveTo(p[0], p[1], m[0], m[1]); }
+        t.closePath();
+    }
+    // paint: a soft wet wash. fill is a gradient (or flat), the edges bleed a little,
+    // the inside is mottled, and the drying line shows faintly at the rim
+    function paint(c, pts, fill, alpha, soft = 3, opts = {}) {
+        tmp.width = c.canvas.width; tmp.height = c.canvas.height;
+        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const ys = pts.map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const xs = pts.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+        const style = () => {
+            if (!Array.isArray(fill[0])) return `rgba(${fill[0]},${fill[1]},${fill[2]},1)`;
+            const g = tctx.createLinearGradient(0, y0, 0, y1);
+            fill.forEach(([r, gg, bb, at], i) => g.addColorStop(at ?? i / (fill.length - 1), `rgba(${r},${gg},${bb},1)`));
+            return g;
+        };
+        tctx.filter = `blur(${soft}px)`;
+        tctx.globalAlpha = alpha * 0.75; tctx.fillStyle = style(); smoothPath(tctx, pts); tctx.fill();
+        tctx.filter = 'none';
+        // mottling: lighter and darker blooms inside
+        tctx.save(); smoothPath(tctx, pts); tctx.clip();
+        const area = (x1 - x0) * (y1 - y0), blooms = Math.min(140, Math.max(4, area / 9000));
+        for (let i = 0; i < blooms; i++) {
+            const bx = x0 + S.R() * (x1 - x0), by = y0 + S.R() * (y1 - y0), br = 20 + S.R() * Math.min(160, (y1 - y0) * 0.8);
+            const gr = tctx.createRadialGradient(bx, by, 0, bx, by, br);
+            const dark = S.R() < 0.55;
+            gr.addColorStop(0, dark ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+            tctx.globalAlpha = 1; tctx.globalCompositeOperation = dark ? 'source-atop' : 'destination-out';
+            tctx.fillStyle = gr; tctx.beginPath(); tctx.arc(bx, by, br, 0, 7); tctx.fill();
+        }
+        tctx.restore(); tctx.globalCompositeOperation = 'source-over';
+        // the faint drying line
+        if (opts.rim !== false) { tctx.globalAlpha = alpha * 0.35; tctx.strokeStyle = style(); tctx.lineWidth = 1.2; smoothPath(tctx, pts); tctx.stroke(); }
+        tctx.globalAlpha = 1;
+        // paper grain showing through
+        tctx.setTransform(1, 0, 0, 1, 0, 0);
+        tctx.globalCompositeOperation = 'destination-out';
+        for (let i = 0; i < (tmp.width * tmp.height) / 4000; i++) { tctx.fillStyle = `rgba(0,0,0,${S.R() * 0.3})`; tctx.beginPath(); tctx.arc(S.R() * tmp.width, S.R() * tmp.height, S.R() * 1.8, 0, 7); tctx.fill(); }
+        tctx.globalCompositeOperation = 'source-over';
+        c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.drawImage(tmp, 0, 0); c.restore();
+    }
+    function drawColor(c) {
+        const g = G;
+        S.seed(500);
+        const m = -60; // let the big washes run off the page so they never look like a box
+        // sky: one wash fading from blue through rose to a warm glow at the horizon
+        paint(c, band(m, W - m, m + 8, hz + 2, 10), [[160, 190, 225, 0], [205, 185, 220, 0.38], [242, 178, 182, 0.62], [250, 205, 150, 1]], 0.55, 6);
+        // a second, smaller wash of rose drifting across, like the reference
+        paint(c, band(W * 0.42, W + 40, H * 0.3, H * 0.44, 14), [236, 160, 175], 0.22, 10, { rim: false });
+        paint(c, band(m + 40, W * 0.38, H * 0.38, H * 0.5, 12), [248, 190, 140], 0.2, 10, { rim: false });
+        // sea: pale blue to deeper teal, then a few soft streaks
+        paint(c, band(m, W - m, hz - 2, H - m, 8), [[175, 205, 225, 0], [120, 175, 200, 1]], 0.5, 5);
+        for (let i = 0; i < 6; i++) {
+            const y = hz + 20 + (H - hz - 60) * (i / 6) + S.j(10), x0 = m + S.R() * W * 0.4, x1 = Math.min(W - m, x0 + W * (0.25 + S.R() * 0.4));
+            paint(c, band(x0, x1, y, y + 8 + S.R() * 10, 3, 80), i % 2 ? [70, 135, 180] : [70, 160, 165], 0.2, 4, { rim: false });
+        }
+        // far hills
+        paint(c, band(g.hx0, g.hx1, (x) => hz - Math.sin(((x - g.hx0) / (g.hx1 - g.hx0)) * Math.PI) * 30, hz, 3, 60), [150, 145, 180], 0.35, 2);
+        // the island: ochre rock, cool shadow on the right, green grass on top
+        const L = g.left, Rr = g.right, b = g.base;
+        paint(c, [[L + 30, b], [(L + Rr) / 2, b - 2], [Rr - 30, b], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [(L + Rr) / 2, hz + 2], [L - 34, hz], [L - 10, b + g.drop * 0.6], [L + 10, b + g.drop * 0.25]], [[215, 180, 120, 0], [190, 150, 105, 1]], 0.6, 3);
+        paint(c, [[Rr - 40, b + 14], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [Rr + 10, hz], [Rr - 30, b + g.drop * 0.5]], [110, 115, 145], 0.3, 4, { rim: false });
+        paint(c, band(L + 20, Rr - 20, b - 9, b + 12, 3, 60), [120, 170, 95], 0.55, 3);
+        paint(c, band(L + 20, L + 130, b - 6, b + 34, 6, 50), [110, 160, 90], 0.3, 6, { rim: false });
+        // the tree, a soft green cloud of leaves
+        for (let i = 0; i < 5; i++) { const x = g.tx + 10 + S.j(40), y = b - H * 0.085 + S.j(26); paint(c, Array.from({ length: 7 }, (_, k) => [x + Math.cos(k / 7 * 6.28) * (18 + S.j(5)), y + Math.sin(k / 7 * 6.28) * (13 + S.j(4))]), [140, 180, 105], 0.28, 4, { rim: false }); }
+        // cottage
+        paint(c, [[g.cx - g.cw / 2 - 8, b - g.ch], [g.cx - g.cw * 0.05, b - g.ch - g.cw * 0.42], [g.cx + g.cw / 2 + 6, b - g.ch]], [200, 100, 80], 0.55, 1.5);
+        paint(c, [[g.cx - g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b - g.ch], [g.cx + g.cw / 2, b], [g.cx - g.cw / 2, b]], [240, 225, 190], 0.4, 1.5, { rim: false });
+        // lighthouse: red bands, a warm lantern, a red cap
+        for (const [t1, t2] of [[0.34, 0.42], [0.62, 0.7]]) {
+            const y1 = b + (g.galY - b) * t1, y2 = b + (g.galY - b) * t2;
+            const h1 = g.bw / 2 + (g.tw / 2 - g.bw / 2) * t1, h2 = g.bw / 2 + (g.tw / 2 - g.bw / 2) * t2;
+            paint(c, [[g.lx - h1, y1], [g.lx + h1, y1], [g.lx + h2, y2], [g.lx - h2, y2]], [205, 75, 70], 0.65, 0.4);
+        }
+        paint(c, [[g.lx - g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0], [g.lx + g.lw / 2, g.ly0 - g.lh], [g.lx - g.lw / 2, g.ly0 - g.lh]], [250, 210, 100], 0.7, 1);
+        paint(c, [[g.lx - g.lw / 2 - 2, g.ly0 - g.lh], [g.lx, g.ly0 - g.lh - 13], [g.lx + g.lw / 2 + 2, g.ly0 - g.lh]], [195, 80, 70], 0.55, 1);
+        // shade on the tower's right side
+        paint(c, [[g.lx + g.bw * 0.15, b], [g.lx + g.bw / 2, b], [g.lx + g.tw / 2, g.galY], [g.lx + g.tw * 0.1, g.galY]], [150, 160, 190], 0.25, 1.5, { rim: false });
+        for (const [bx, by, s] of BOATS) paint(c, [[bx - 28 * s, by - 6 * s], [bx + 30 * s, by - 7 * s], [bx + 24 * s, by + 2], [bx - 22 * s, by + 2]], [200, 80, 70], 0.55, 1);
+    }
+
     const stars = [];
     function makeStars() {
         stars.length = 0; S.seed(21);
@@ -241,6 +340,7 @@
         const t = now / 1000;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(paperCv, 0, 0);
+        if (colorCv) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(colorCv, 0, 0); ctx.restore(); }
         ctx.drawImage(inkCv, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -296,7 +396,7 @@
             for (let i = 1; i <= steps; i++) { const r = (i / steps) * len, e = 1 + Sketch.ragged(i / steps, k) * 0.06; w.lineTo(lx + Math.cos(ang - sp * e) * r, ly + Math.sin(ang - sp * e) * r); }
             for (let i = steps; i >= 1; i--) { const r = (i / steps) * len, e = 1 + Sketch.ragged(i / steps, k + 3) * 0.06; w.lineTo(lx + Math.cos(ang + sp * e) * r, ly + Math.sin(ang + sp * e) * r); }
             w.closePath();
-        }, { alpha: 0.5, from: [lx, ly], to: [lx + Math.cos(ang) * len * 0.75, ly + Math.sin(ang) * len * 0.75], dpr });
+        }, { alpha: 0.42, from: [lx, ly], to: [lx + Math.cos(ang) * len * 0.75, ly + Math.sin(ang) * len * 0.75], dpr });
         // a little wash bloom on the lantern itself
         S.wash(ctx, (w, k) => { w.setTransform(dpr, 0, 0, dpr, 0, 0); w.arc(lx, ly, 12 + k * 1.5, 0, 7); }, { alpha: 0.7 });
 
