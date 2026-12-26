@@ -64,20 +64,46 @@
         S.line(c, cx0 - 40, cy0 + 16, cx0 + 60, cy0 + 16, { w: 0.9, passes: 1, alpha: 0.7 });
         S.line(c, cx0 + 66, cy0 + 16, cx0 + 92, cy0 + 16, { w: 0.9, passes: 1, alpha: 0.7 });
 
-        // birds: little ticks
-        S.seed(6);
-        for (const [fx, fy, s] of [[0.5, 0.25, 9], [0.56, 0.29, 7], [0.47, 0.31, 6]]) {
-            const px = W * fx, py = H * fy;
-            S.path(c, [[px - s, py - s * 0.2], [px - s * 0.45, py - s * 0.55], [px, py]], { w: 1.2 });
-            S.path(c, [[px, py], [px + s * 0.4, py - s * 0.6], [px + s, py - s * 0.35]], { w: 1.2 });
-        }
-
-        // distant hills along the horizon on the right
+        // two small cliffs out on the right horizon, a house on each, a laundry line between them
         S.seed(8);
-        const hx0 = W * (n ? 0.62 : 0.52), hx1 = W * 0.97;
+        const hx0 = W * (n ? 0.62 : 0.64), hx1 = W * 0.88;
+        const gapL = hx0 + (hx1 - hx0) * 0.34, gapR = hx0 + (hx1 - hx0) * 0.64;
+        const topL = hz - H * (n ? 0.14 : 0.2), topR = hz - H * (n ? 0.12 : 0.17);
+        // tall, jagged sea stacks: wider at the foot, ragged faces, ledges
+        const stack = (xa, xb, top, faceSide) => {
+            const pts = [[xa - 14, hz]];
+            const steps = 9;
+            for (let i = 1; i <= steps; i++) { const u = i / steps, y = hz - (hz - top) * u; pts.push([xa - 14 + 14 * u + S.j(5) + (i % 3 === 0 ? 6 : 0), y]); }
+            pts.push([xa + 8, top - 4], [xa + (xb - xa) * 0.4, top - 2 + S.j(2)], [xb - 10, top + 2]);
+            for (let i = 1; i <= steps; i++) { const u = i / steps, y = top + (hz - top) * u; pts.push([xb - 4 + 18 * u + S.j(6) + (i % 2 ? -5 : 4), y]); }
+            pts.push([xb + 16, hz]);
+            return pts;
+        };
+        const cliffL = stack(hx0, gapL, topL, 1);
+        const cliffR = stack(gapR, hx1, topR, -1);
+        S.path(c, cliffL, { w: 1.2, passes: 2 });
+        S.path(c, cliffR, { w: 1.2, passes: 2 });
+        for (const [xa, xb, top] of [[hx0, gapL, topL], [gapR, hx1, topR]]) for (let k = 1; k <= 3; k++) { const y = top + (hz - top) * k / 4 + S.j(6); S.path(c, [[xa - 6 + k * 3, y], [(xa + xb) / 2 + S.j(10), y + S.j(4)], [xb - 2 + S.j(4), y + 3]], { w: 0.8, alpha: 0.6 }); }
+        for (const [cl, side] of [[cliffL, 1], [cliffR, -1]]) {
+            for (let i = 0; i < 6; i++) { const y0 = cl[10][1] + 16 + i * 14, x = (side > 0 ? gapL - 20 : gapR + 14) + S.j(10); S.path(c, [[x, y0], [x + S.j(4), y0 + 14], [x + 3 * side, y0 + 26]], { w: 0.7, alpha: 0.6 }); }
+            for (let i = 0; i < 24; i++) { const y = cl[10][1] + 20 + S.R() * (hz - cl[10][1] - 24), x = side > 0 ? gapL - 16 + S.R() * 14 : gapR + S.R() * 14; S.line(c, x, y, x + 5, y + 7, { w: 0.55, passes: 1, alpha: 0.45, over: 0, breaks: false }); }
+        }
+        const house = (x, y, w) => {
+            const hh = w * 0.75;
+            S.rect(c, x - w / 2, y - hh, w, hh, { w: 1.1 });
+            S.poly(c, [[x - w / 2 - 4, y - hh], [x, y - hh - w * 0.6], [x + w / 2 + 4, y - hh]], { w: 1.2 });
+            S.rect(c, x - w * 0.22, y - hh * 0.7, w * 0.18, hh * 0.28, { w: 0.8, passes: 1 });
+            S.line(c, x + w * 0.2, y - hh - w * 0.3, x + w * 0.2, y - hh - w * 0.55, { w: 0.9, passes: 1 });
+            return [x + (x < W * 0.76 ? w / 2 : -w / 2), y - hh * 0.85];
+        };
+        const hw = Math.max(22, W * 0.017);
+        const hl = [gapL - hw * 0.9 - 6, topL - 3], hr = [gapR + hw * 0.9 + 10, topR - 2];
+        const aL = house(hl[0], hl[1], hw), aR = house(hr[0], hr[1], hw * 0.9);
+        LINE = { ax: aL[0], ay: aL[1], bx: aR[0], by: aR[1], sag: 22, scale: 0.6 };
+        c.strokeStyle = S.INK; c.lineWidth = 0.9; c.beginPath(); c.moveTo(LINE.ax, LINE.ay);
+        c.quadraticCurveTo((LINE.ax + LINE.bx) / 2, Math.max(LINE.ay, LINE.by) + LINE.sag, LINE.bx, LINE.by); c.stroke();
+        Object.assign(G, { cliffL, cliffR, hl, hr, hw, topL, topR });
         const hills = [];
-        for (let i = 0; i <= 16; i++) { const t = i / 16, x = hx0 + (hx1 - hx0) * t; hills.push([x, hz - (Math.sin(t * Math.PI) * 34 + Math.sin(t * 9) * 6 + S.j(2)) * (t < 0.1 ? t / 0.1 : 1)]); }
-        S.path(c, hills, { w: 0.9, alpha: 0.75 });
         S.line(c, W * (n ? 0.55 : 0.46), hz, W * 0.98, hz, { w: 0.9, alpha: 0.8 });
 
         // the rocks the lighthouse stands on
@@ -137,7 +163,7 @@
         // a twiggy tree beside the cottage
         S.seed(40);
         LEAVES.length = 0;
-        const tx = left + 125;
+        const tx = left + 60;
         const twig = (x, y, len, ang, depth) => {
             const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
             S.line(c, x, y, x2, y2, { w: 0.6 + depth * 0.3, passes: 1, over: 1, breaks: false });
@@ -197,26 +223,6 @@
         S.circle(c, lx, ly0 - lh - 15, 1.6, { w: 0.8, passes: 1 });
         LH.lamp = [lx, ly0 - lh / 2];
 
-        // a tall cliff at the left edge with a little house on top, and a laundry line strung to the lighthouse
-        S.seed(120);
-        const ctop = H * (n ? 0.34 : 0.3), cx1 = W * (n ? 0.16 : 0.12), cface = [];
-        for (let i = 0; i <= 10; i++) { const t = i / 10; cface.push([cx1 + Math.sin(t * 9) * 8 + t * 26 + S.j(4), ctop + (hz - ctop) * t]); }
-        S.path(c, [[-20, ctop + 4], [cx1 * 0.4, ctop - 3], [cx1 - 6, ctop]], { w: 1.3, passes: 2 });
-        S.path(c, [[cx1 - 6, ctop], ...cface], { w: 1.4, passes: 2 });
-        for (let i = 0; i < 7; i++) { const y = ctop + 30 + i * (hz - ctop - 40) / 7, x = cx1 * (0.3 + S.R() * 0.5); S.path(c, [[x, y], [x + S.j(8), y + 24], [x + 6 + S.j(6), y + 46]], { w: 0.8, alpha: 0.7 }); }
-        for (let i = 0; i < 40; i++) { const y = ctop + 20 + S.R() * (hz - ctop - 30), x = cx1 - 24 + S.R() * 34; S.line(c, x, y, x + 6, y + 8, { w: 0.6, passes: 1, alpha: 0.5, over: 0, breaks: false }); }
-        for (let i = 0; i < 14; i++) { const x = S.R() * (cx1 - 10), y = ctop + S.j(2); S.line(c, x, y, x + S.j(2), y - 4 - S.R() * 5, { w: 0.7, passes: 1, alpha: 0.7, over: 0, breaks: false }); }
-        const hx = cx1 * 0.5, hw = Math.min(56, W * 0.04), hh = hw * 0.7;
-        S.rect(c, hx - hw / 2, ctop - hh, hw, hh, { w: 1.2 });
-        S.poly(c, [[hx - hw / 2 - 5, ctop - hh], [hx, ctop - hh - hw * 0.55], [hx + hw / 2 + 5, ctop - hh]], { w: 1.3 });
-        S.rect(c, hx - hw * 0.25, ctop - hh * 0.65, hw * 0.2, hh * 0.3, { w: 0.9, passes: 1 });
-        S.rect(c, hx + hw * 0.08, ctop - hh * 0.6, hw * 0.18, hh * 0.6, { w: 0.9, passes: 1 });
-        const pole = [hx + hw / 2 + 12, ctop];
-        S.line(c, pole[0], pole[1], pole[0], pole[1] - hh * 1.4, { w: 1.1 });
-        LINE = { ax: pole[0], ay: pole[1] - hh * 1.4, bx: lx - gw / 2, by: galY - 6, sag: 46 };
-        Object.assign(G, { ctop, cx1, cface, hx, hw, hh });
-        c.strokeStyle = S.INK; c.lineWidth = 1; c.beginPath(); c.moveTo(LINE.ax, LINE.ay);
-        c.quadraticCurveTo((LINE.ax + LINE.bx) / 2, Math.max(LINE.ay, LINE.by) + LINE.sag, LINE.bx, LINE.by); c.stroke();
         Object.assign(G, { lx, base, galY, bw, tw, gw, lw, lh, ly0, cx, cw, ch, left, right, drop, tx, hx0, hx1 });
         // two dark bands, scribbled in
         for (const [t1, t2] of [[0.34, 0.42], [0.62, 0.7]]) {
@@ -329,7 +335,6 @@
             paint(c, band(x0, x1, y, y + th, 0.6, 30), i % 2 ? [45, 105, 170] : [40, 140, 150], 0.22, 0, { sharp: true });
         }
         // far hills
-        paint(c, band(g.hx0, g.hx1, (x) => hz - Math.sin(((x - g.hx0) / (g.hx1 - g.hx0)) * Math.PI) * 30, hz, 3, 60), [120, 115, 165], 0.5, 0, { sharp: true });
         // the island: ochre rock, cool shadow on the right, green grass on top
         const L = g.left, Rr = g.right, b = g.base;
         paint(c, [[L + 30, b], [(L + Rr) / 2, b - 2], [Rr - 30, b], [Rr + 10, b + g.drop * 0.4], [Rr + 70, b + g.drop * 0.8], [Rr + 96, hz], [(L + Rr) / 2, hz + 2], [L - 34, hz], [L - 10, b + g.drop * 0.6], [L + 10, b + g.drop * 0.25]], [[215, 170, 100, 0], [175, 125, 80, 1]], 0.8, 0, { sharp: true });
@@ -337,13 +342,17 @@
         paint(c, band(L + 32, Rr - 32, b - 7, b + 3, 1, 60), [95, 155, 70], 0.75, 0, { sharp: true });
         // the tree, a soft green cloud of leaves
         for (const [x, y] of LEAVES) { c.save(); c.globalCompositeOperation = 'multiply'; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = 'rgba(120, 165, 85, 0.75)'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); c.restore(); }
-        // left cliff: grey-violet rock with an ochre face, green on top; the little house
-        if (g.cface) {
-            paint(c, [[-40, g.ctop + 2], [g.cx1 - 6, g.ctop], ...g.cface, [-40, hz]], [[150, 140, 165, 0], [120, 110, 140, 1]], 0.7, 0, { sharp: true });
-            paint(c, [[g.cx1 * 0.55, g.ctop + 10], [g.cx1 - 6, g.ctop], ...g.cface, [g.cx1 * 0.6, hz]], [200, 160, 100], 0.4, 0, { sharp: true });
-            paint(c, [[-40, g.ctop - 4], [g.cx1 - 4, g.ctop - 3], [g.cx1 - 8, g.ctop + 9], [-40, g.ctop + 10]], [95, 155, 70], 0.75, 0, { sharp: true });
-            paint(c, [[g.hx - g.hw / 2 - 4, g.ctop - g.hh], [g.hx, g.ctop - g.hh - g.hw * 0.55 + 2], [g.hx + g.hw / 2 + 4, g.ctop - g.hh]], [70, 120, 190], 0.8, 0, { sharp: true });
-            paint(c, [[g.hx - g.hw / 2, g.ctop - g.hh], [g.hx + g.hw / 2, g.ctop - g.hh], [g.hx + g.hw / 2, g.ctop], [g.hx - g.hw / 2, g.ctop]], [245, 215, 140], 0.6, 0, { sharp: true });
+        // the twin cliffs: grey-violet rock, green tops, colorful little houses
+        if (g.cliffL) {
+            for (const cl of [g.cliffL, g.cliffR]) {
+                paint(c, cl, [[160, 150, 175, 0], [115, 105, 140, 1]], 0.7, 0, { sharp: true });
+                const top = cl.slice(9, 13);
+                paint(c, [...top.map(([x, y]) => [x, y - 3]), ...top.slice().reverse().map(([x, y]) => [x, y + 7])], [95, 155, 70], 0.75, 0, { sharp: true });
+            }
+            const roof = (x, y, w, col) => paint(c, [[x - w / 2 - 3, y - w * 0.75], [x, y - w * 0.75 - w * 0.6 + 2], [x + w / 2 + 3, y - w * 0.75]], col, 0.85, 0, { sharp: true });
+            const wall = (x, y, w, col) => paint(c, [[x - w / 2, y - w * 0.75], [x + w / 2, y - w * 0.75], [x + w / 2, y], [x - w / 2, y]], col, 0.6, 0, { sharp: true });
+            wall(g.hl[0], g.hl[1], g.hw, [245, 205, 120]); roof(g.hl[0], g.hl[1], g.hw, [200, 70, 55]);
+            wall(g.hr[0], g.hr[1], g.hw * 0.9, [240, 225, 200]); roof(g.hr[0], g.hr[1], g.hw * 0.9, [215, 120, 60]);
         }
         // cottage
         paint(c, [[g.cx - g.cw / 2 - 5, b - g.ch - 1], [g.cx - g.cw * 0.05, b - g.ch - g.cw * 0.42 + 3], [g.cx + g.cw / 2 + 3, b - g.ch - 1]], [200, 75, 60], 0.82, 0, { sharp: true });
@@ -376,6 +385,13 @@
     layout(); makeStars();
     mouse.x = W * 0.72; mouse.y = H * 0.82;
 
+    // birds that actually fly: little ink ticks crossing the sky, wings flapping, sometimes in a small flock
+    const birds = [];
+    let nextBird = 1;
+    function spawnBirds(t) {
+        const dir = Math.random() < 0.5 ? 1 : -1, n = 1 + Math.floor(Math.random() * 4), y0 = H * (0.12 + Math.random() * 0.3), sp = 0.35 + Math.random() * 0.35;
+        for (let i = 0; i < n; i++) birds.push({ x: dir > 0 ? -30 - i * 28 : W + 30 + i * 28, y: y0 + (i % 2 ? 10 : -6) * i * 0.6, vx: dir * sp, s: 6 + Math.random() * 4, ph: Math.random() * 6, rate: 5 + Math.random() * 2 });
+    }
     const shoot = document.createElement('canvas'), sctx = shoot.getContext('2d');
     let boilSeed = 0, lastBoil = 0;
 
@@ -384,6 +400,14 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(paperCv, 0, 0);
         if (colorCv) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(colorCv, 0, 0); ctx.restore(); }
+        // shooting stars, behind the ink so they pass behind the lighthouse from sky-extras, inked
+        if (!reduce && typeof drawShootingStars === 'function') {
+            if (shoot.width !== W || shoot.height !== H) { shoot.width = W; shoot.height = H; }
+            sctx.clearRect(0, 0, W, H); drawShootingStars(sctx, W, hz * 0.7, 1);
+            ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.filter = 'brightness(0.12)'; ctx.drawImage(shoot, 0, 0, W * dpr, H * dpr); ctx.restore();
+        }
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(inkCv, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -392,9 +416,10 @@
         // stars
         S.seed(100 + boilSeed % 3);
         for (const s of stars) {
-            const tw = reduce ? 1 : 0.55 + 0.45 * Math.sin(t * 1.3 + s.p);
-            if (s.dot) { ctx.fillStyle = S.INK; ctx.globalAlpha = 0.5 + 0.4 * tw; ctx.beginPath(); ctx.arc(s.x, s.y, 1.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-            else S.star(ctx, s.x, s.y, s.r * (0.85 + 0.25 * tw), { rot: s.rot, alpha: 0.55 + 0.45 * tw });
+            const raw = reduce ? 1 : Math.sin(t * (1.6 + (s.p % 1.3)) + s.p * 3), tw = 0.5 + 0.5 * raw, peak = Math.pow(Math.max(0, raw), 8);
+            if (peak > 0.05) { const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4); g.addColorStop(0, `rgba(255, 225, 120, ${0.55 * peak})`); g.addColorStop(1, 'rgba(255, 225, 120, 0)'); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 4, 0, 7); ctx.fill(); ctx.restore(); }
+            if (s.dot) { ctx.fillStyle = S.INK; ctx.globalAlpha = 0.3 + 0.7 * tw; ctx.beginPath(); ctx.arc(s.x, s.y, 1 + tw * 0.8, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+            else S.star(ctx, s.x, s.y, s.r * (0.6 + 0.7 * tw + peak * 0.4), { rot: s.rot + (reduce ? 0 : t * 0.15), alpha: 0.35 + 0.65 * tw });
         }
         // water: squiggly reflections under the rocks, the lighthouse and the boats, plus loose waves
         const box = document.querySelector('.home-content')?.getBoundingClientRect();
@@ -426,14 +451,25 @@
                 if (S.R() < 0.4) S.line(ctx, x + len * 0.3, y + 4, x + len * 0.8, y + 4, { w: 0.7, passes: 1, alpha: 0.3, jit: 0.6, over: 1 });
             }
         }
+        if (!reduce) {
+            if (t > nextBird) { spawnBirds(t); nextBird = t + 6 + Math.random() * 8; }
+            for (let i = birds.length - 1; i >= 0; i--) {
+                const b = birds[i]; b.x += b.vx; const y = b.y + Math.sin(t * 0.8 + b.ph) * 4;
+                const f = Math.sin(t * b.rate + b.ph), wy = f * b.s * 0.55;
+                ctx.strokeStyle = S.INK; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(b.x - b.s, y - wy); ctx.quadraticCurveTo(b.x - b.s * 0.4, y - wy * 0.3 - 2, b.x, y); ctx.quadraticCurveTo(b.x + b.s * 0.4, y - wy * 0.3 - 2, b.x + b.s, y - wy); ctx.stroke();
+                if (b.x < -60 || b.x > W + 60) birds.splice(i, 1);
+            }
+            if (birds.length === 0 && t < 2) spawnBirds(t);
+        }
         // laundry on the line, fluttering
         if (LINE) {
             const { ax, ay, bx, by, sag } = LINE, mx = (ax + bx) / 2, my = Math.max(ay, by) + sag;
             const COLS = [[200, 70, 70], [240, 190, 70], [90, 140, 200], [130, 175, 100], [200, 110, 160], [235, 140, 80]];
-            const n = 9;
+            const n = 8;
             for (let i = 1; i < n; i++) {
                 const u = i / n, x = (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * mx + u * u * bx, y = (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * my + u * u * by;
-                const sway = reduce ? 0 : Math.sin(t * 1.8 + i * 0.9) * 0.12, fw = 12 + (i % 3) * 2, fh = 15 + (i % 2) * 5;
+                const sc = LINE.scale ?? 1, sway = reduce ? 0 : Math.sin(t * 1.8 + i * 0.9) * 0.18, fw = (12 + (i % 3) * 2) * sc, fh = (15 + (i % 2) * 5) * sc;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(sway);
                 const col = COLS[i % COLS.length];
                 ctx.globalCompositeOperation = 'multiply';
@@ -452,13 +488,6 @@
             for (let q = 0; q <= 1; q += 0.04) { const x = sx + Math.sin(q * 8 - t * 1.4) * (3 + q * 7) + q * 22, y = sy - q * 60; q ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
             ctx.stroke(); ctx.globalAlpha = 1;
         }
-        // shooting stars from sky-extras, inked
-        if (!reduce && typeof drawShootingStars === 'function') {
-            if (shoot.width !== W || shoot.height !== H) { shoot.width = W; shoot.height = H; }
-            sctx.clearRect(0, 0, W, H); drawShootingStars(sctx, W, hz * 0.7, 1);
-            ctx.save(); ctx.filter = 'brightness(0.12)'; ctx.drawImage(shoot, 0, 0, W, H); ctx.restore();
-        }
-
         // the beam: a yellow watercolor wash from the lantern toward the cursor
         const lx = LH.lamp[0], ly = LH.lamp[1];
         const ang = Math.atan2(mouse.y - ly, mouse.x - lx), half = 0.12, len = Math.hypot(W, H) * 1.1;
