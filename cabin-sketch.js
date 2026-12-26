@@ -44,10 +44,17 @@
         for (let y = 60, n = 0; y < 700; y += 70, n++) for (let x = (n % 2) * 260 + 120; x < L.w; x += 520) S.line(c, x, y, x + S.j(2), y + 70, { ...o(0.9), alpha: 0.3, passes: 1 });
 
         // porthole ring and bolts
-        S.circle(c, PORT.x, PORT.y, PORT.r, o(1.6));
-        S.circle(c, PORT.x, PORT.y, PORT.r + 24, o(1.6));
-        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; S.circle(c, PORT.x + Math.cos(a) * (PORT.r + 12), PORT.y + Math.sin(a) * (PORT.r + 12), 4, { ...o(1), passes: 1 }); }
-        S.hatch(c, () => { c.beginPath(); c.arc(PORT.x, PORT.y, PORT.r + 24, 0, 7); c.arc(PORT.x, PORT.y, PORT.r, 0, 7, true); }, 0.8, 7, { bounds: [PORT.x - 170, PORT.y - 170, 340, 340], alpha: 0.35, w: 0.8 });
+        // a wooden cottage window with four panes and a sill
+        const wr = PORT.r, wx0 = PORT.x - wr, wy0 = PORT.y - wr, ww = wr * 2, wh = wr * 1.9;
+        S.rect(c, wx0, wy0, ww, wh, o(1.6));
+        S.rect(c, wx0 - 18, wy0 - 18, ww + 36, wh + 36, o(1.6));
+        S.line(c, PORT.x, wy0, PORT.x, wy0 + wh, o(1.4));
+        S.line(c, wx0, wy0 + wh * 0.45, wx0 + ww, wy0 + wh * 0.45, o(1.4));
+        S.rect(c, wx0 - 34, wy0 + wh + 18, ww + 68, 14, o(1.4));
+        S.hatch(c, () => { c.beginPath(); c.rect(wx0 - 18, wy0 - 18, ww + 36, wh + 36); c.rect(wx0, wy0, ww, wh); }, 0.8, 7, { bounds: [wx0 - 40, wy0 - 40, ww + 80, wh + 80], alpha: 0.3, w: 0.8 });
+        // little curtains tied at the sides
+        S.path(c, [[wx0 - 14, wy0 - 14], [wx0 + 22, wy0 + 40], [wx0 + 8, wy0 + wh * 0.6], [wx0 - 10, wy0 + wh + 12]], o(1.1));
+        S.path(c, [[wx0 + ww + 14, wy0 - 14], [wx0 + ww - 22, wy0 + 40], [wx0 + ww - 8, wy0 + wh * 0.6], [wx0 + ww + 10, wy0 + wh + 12]], o(1.1));
 
         // shelf with cassettes lying flat
         const sx = 110, sy = 120, sw = 380, sh = 420;
@@ -158,8 +165,8 @@
             wash(0, 60, 1600, 640, '222, 196, 160', 0.35);        // warm wood wall
             wash(0, 700, 1600, 300, '190, 150, 110', 0.4);        // desk
             wash(110, 120, 380, 420, '200, 160, 120', 0.35);      // shelf
-            p.beginPath(); p.arc(800, 250, 135, 0, 7); p.fillStyle = 'rgba(120, 160, 205, 0.45)'; p.fill(); // porthole sea and sky
-            p.beginPath(); p.arc(800, 250, 159, 0, 7); p.arc(800, 250, 135, 0, 7, true); p.fillStyle = 'rgba(210, 170, 90, 0.5)'; p.fill(); // brass ring
+            p.fillStyle = 'rgba(120, 160, 205, 0.45)'; p.fillRect(665, 115, 270, 257); // window sky and sea
+            p.beginPath(); p.rect(647, 97, 306, 293); p.rect(665, 115, 270, 257); p.fillStyle = 'rgba(205, 165, 110, 0.5)'; p.fill('evenodd'); wash(631, 390, 338, 14, '195, 155, 105', 0.55); // window frame and sill
             wash(1080, 668, 220, 32, '190, 80, 70', 0.6);         // red book
             wash(150, 610, 250, 90, '150, 160, 175', 0.4);        // tape deck
             wash(715, 505, 190, 140, '120, 190, 160', 0.35);      // screen
@@ -175,7 +182,7 @@
 
         // inside the porthole: stars, the island, the lighthouse, drifting sea strokes
         const { x: px, y: py, r } = PORT;
-        ctx.save(); ctx.beginPath(); ctx.arc(px, py, r - 3, 0, 7); ctx.clip();
+        ctx.save(); ctx.beginPath(); ctx.rect(px - r + 2, py - r + 2, r * 2 - 4, r * 1.9 - 4); ctx.clip();
         const hz = py + 40 + (reduce ? 0 : Math.sin(t * 0.45) * 4);
         S.seed(80 + boil % 3);
         for (const [sx, sy, sr] of [[720, 160, 4], [770, 140, 3], [840, 170, 5], [890, 200, 3], [700, 220, 3], [860, 130, 3]]) S.star(ctx, sx, sy, sr, { ...ow(1), rot: sx });
@@ -196,7 +203,7 @@
         const ang = reduce ? -0.2 : Math.sin(t * 0.35) * 1.4 - 0.1, bx = lx, by = ltop - 5;
         S.wash(ctx, (w, kk) => {
             w.moveTo(bx, by); w.arc(bx, by, r * 2.2, ang - 0.17 - kk * 0.008, ang + 0.17 + kk * 0.008); w.closePath();
-        }, { alpha: 0.55, clip: (w) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(px, py, r - 3, 0, 7); } });
+        }, { alpha: 0.55, clip: (w) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.rect(px - r + 2, py - r + 2, r * 2 - 4, r * 1.9 - 4); } });
         // the porthole beam has to be clipped, so draw it as its own shape
         S.wash(ctx, (w, kk) => { w.setTransform(dpr * k, 0, 0, dpr * k, 0, 0); w.arc(bx, by, 8 + kk, 0, 7); }, { alpha: 0.7 });
 

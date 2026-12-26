@@ -68,7 +68,9 @@
         // stars
         S.seed(43);
         stars = [];
+        const col = document.querySelector('.content-page')?.getBoundingClientRect();
         for (let i = 0; i < (page === 'writing' ? 34 : page === 'projects' ? 6 : 16); i++) stars.push({ x: Math.abs(S.j(1)) * W, y: 30 + Math.abs(S.j(1)) * H * 0.6, r: 2 + Math.abs(S.j(1)) * 3, rot: Math.abs(S.j(3)), p: Math.abs(S.j(6)) });
+        if (col) stars = stars.filter((st) => st.x < col.left - 30 || st.x > col.right + 30);
     }
     let stars = [], DOCK_LANTERN = null;
     addEventListener('resize', layout);
