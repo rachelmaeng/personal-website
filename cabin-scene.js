@@ -37,7 +37,7 @@
     const SIL = '#0A0F17', SIL2 = '#0D131D';
     const GOLD = (a) => `rgba(232, 200, 112, ${a})`;
     const PORT = { x: 800, y: 250, r: 135 };
-    const LAMP = { x: 545, y: 520 };
+    const LAMP = { x: 520, y: 548 };
     const SCREEN = { x: 715, y: 505, w: 190, h: 140 };
     const stars = Array.from({ length: 40 }, () => ({ a: Math.random() * 6.3, d: Math.random(), tw: Math.random() * 6, s: 0.5 + Math.random() }));
     const cassettes = [];
@@ -49,7 +49,7 @@
     function drawRoom(t) {
         // wall
         const g = ctx.createLinearGradient(0, 0, 0, L.h);
-        g.addColorStop(0, '#0C1320'); g.addColorStop(0.7, '#101828'); g.addColorStop(1, '#0B111B');
+        g.addColorStop(0, '#121B2C'); g.addColorStop(0.7, '#182337'); g.addColorStop(1, '#111827');
         ctx.fillStyle = g; ctx.fillRect(0, 0, L.w, L.h);
         // planks
         ctx.strokeStyle = 'rgba(40, 56, 78, 0.35)'; ctx.lineWidth = 1 / k;
@@ -159,14 +159,25 @@
         for (const rx of [205, 278]) { ctx.save(); ctx.translate(rx, 654); ctx.rotate(reduce ? 0 : t * 1.2); ctx.strokeStyle = 'rgba(200,205,215,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.stroke(); for (let s = 0; s < 3; s++) { ctx.rotate(2.09); ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, 12); ctx.stroke(); } ctx.restore(); }
         ctx.fillStyle = GOLD(0.6 + 0.3 * Math.sin(t * 2.5)); ctx.beginPath(); ctx.arc(360, 640, 4, 0, 7); ctx.fill();
 
-        // lamp
-        ctx.strokeStyle = '#1C2433'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(500, 695); ctx.lineTo(470, 600); ctx.lineTo(530, 520); ctx.stroke();
-        ctx.fillStyle = '#1C2433'; ctx.beginPath(); ctx.ellipse(500, 697, 44, 9, 0, 0, 7); ctx.fill();
-        ctx.save(); ctx.translate(545, 512); ctx.rotate(0.5);
-        ctx.fillStyle = '#1E2738'; ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(30, 0); ctx.lineTo(16, -34); ctx.lineTo(-16, -34); ctx.closePath(); ctx.fill();
-        ctx.restore();
-        edge(() => { ctx.beginPath(); ctx.moveTo(500, 695); ctx.lineTo(470, 600); ctx.lineTo(530, 520); });
+        // candle in a little brass holder
+        const cx = 520, base = 698;
+        ctx.fillStyle = '#1C2433'; ctx.beginPath(); ctx.ellipse(cx, base, 46, 9, 0, 0, 7); ctx.fill();
+        edge(() => { ctx.beginPath(); ctx.ellipse(cx, base, 46, 9, 0, 0, 7); });
+        ctx.strokeStyle = '#1C2433'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx + 50, base - 8, 10, -1.6, 1.6); ctx.stroke();
+        const wax = ctx.createLinearGradient(cx - 16, 0, cx + 16, 0);
+        wax.addColorStop(0, '#CFC3A6'); wax.addColorStop(0.5, '#EFE6CF'); wax.addColorStop(1, '#BBAE90');
+        ctx.fillStyle = wax; rr(cx - 16, base - 120, 32, 116, 4); ctx.fill();
+        ctx.fillStyle = 'rgba(255,240,210,0.6)'; ctx.beginPath(); ctx.ellipse(cx, base - 120, 16, 4, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#EFE6CF'; ctx.beginPath(); ctx.moveTo(cx + 8, base - 120); ctx.quadraticCurveTo(cx + 13, base - 100, cx + 10, base - 88); ctx.quadraticCurveTo(cx + 6, base - 100, cx + 8, base - 120); ctx.fill();
+        ctx.strokeStyle = '#2A2420'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, base - 121); ctx.lineTo(cx + 1, base - 130); ctx.stroke();
+        // the flame, swaying
+        const sway = reduce ? 0 : Math.sin(t * 3.1) * 2.2 + Math.sin(t * 7.7) * 1.1;
+        const fy = base - 132;
+        const fg = ctx.createRadialGradient(cx, fy - 8, 1, cx, fy - 6, 16);
+        fg.addColorStop(0, 'rgba(255, 250, 225, 1)'); fg.addColorStop(0.45, 'rgba(255, 205, 110, 0.95)'); fg.addColorStop(1, 'rgba(240, 140, 50, 0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.moveTo(cx - 7, fy); ctx.quadraticCurveTo(cx - 8, fy - 14, cx + sway, fy - 30); ctx.quadraticCurveTo(cx + 8, fy - 14, cx + 7, fy); ctx.quadraticCurveTo(cx, fy + 6, cx - 7, fy); ctx.fill();
+        ctx.fillStyle = 'rgba(120, 160, 255, 0.5)'; ctx.beginPath(); ctx.ellipse(cx, fy - 1, 3, 4, 0, 0, 7); ctx.fill();
 
         // computer
         const { x, y, w, h } = SCREEN;
@@ -201,11 +212,11 @@
         dctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
         dctx.globalCompositeOperation = 'source-over';
         dctx.clearRect(0, 0, L.w, L.h);
-        dctx.fillStyle = 'rgba(4, 7, 12, 0.78)'; dctx.fillRect(0, 0, L.w, L.h);
+        dctx.fillStyle = 'rgba(4, 7, 12, 0.5)'; dctx.fillRect(0, 0, L.w, L.h);
         dctx.globalCompositeOperation = 'destination-out';
         const hole = (x, y, r, a) => { const g = dctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(x, y, r, 0, 7); dctx.fill(); };
-        const fl = 1 + Math.sin(t * 7.3) * 0.015;
-        hole(LAMP.x, LAMP.y + 60, 330 * fl, 0.9);
+        const fl = 1 + Math.sin(t * 7.3) * 0.03 + Math.sin(t * 13.7) * 0.02;
+        hole(LAMP.x, LAMP.y + 40, 520 * fl, 0.95);
         hole(PORT.x, PORT.y, 230, 1);
         hole(PORT.x, PORT.y + 300, 260, 0.35);
         hole(SCREEN.x + SCREEN.w / 2, SCREEN.y + SCREEN.h / 2, 170, 0.6);
@@ -215,12 +226,12 @@
         // warm light from the lamp on top
         ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
         ctx.globalCompositeOperation = 'screen';
-        const lg = ctx.createRadialGradient(LAMP.x, LAMP.y, 0, LAMP.x, LAMP.y + 80, 360 * fl);
-        lg.addColorStop(0, GOLD(0.42)); lg.addColorStop(0.25, GOLD(0.12)); lg.addColorStop(1, GOLD(0));
-        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y + 80, 360, 0, 7); ctx.fill();
-        const bulb = ctx.createRadialGradient(LAMP.x, LAMP.y + 6, 0, LAMP.x, LAMP.y + 6, 26);
+        const lg = ctx.createRadialGradient(LAMP.x, LAMP.y, 0, LAMP.x, LAMP.y + 80, 560 * fl);
+        lg.addColorStop(0, 'rgba(255, 196, 110, 0.38)'); lg.addColorStop(0.3, 'rgba(255, 180, 90, 0.14)'); lg.addColorStop(1, 'rgba(255, 180, 90, 0)');
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y + 80, 560, 0, 7); ctx.fill();
+        const bulb = ctx.createRadialGradient(LAMP.x, LAMP.y, 0, LAMP.x, LAMP.y, 40 * fl);
         bulb.addColorStop(0, 'rgba(255, 240, 200, 0.95)'); bulb.addColorStop(1, GOLD(0));
-        ctx.fillStyle = bulb; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y + 6, 26, 0, 7); ctx.fill();
+        bulb.addColorStop(0.3, 'rgba(255, 210, 130, 0.35)'); ctx.fillStyle = bulb; ctx.beginPath(); ctx.arc(LAMP.x, LAMP.y, 40, 0, 7); ctx.fill();
         if (mouse.x > -500) {
             const mg = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
             mg.addColorStop(0, GOLD(0.08)); mg.addColorStop(1, GOLD(0));
