@@ -9,6 +9,46 @@
     const mask = document.createElement('canvas'), mctx = mask.getContext('2d', { willReadFrequently: true });
     const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
     const flick = new Map();
+    const scratch = document.createElement('canvas'); scratch.width = 2; scratch.height = 2;
+    const sctxScratch = scratch.getContext('2d');
+    // hand-drawn character art, so the house reads as a house and the boat as a boat
+    const COTTAGE = [
+        '    __[]__   ',
+        '   /      \\  ',
+        '  /        \\ ',
+        ' /__________\\',
+        ' | [@]  [@] |',
+        ' |    __    |',
+        ' |___|  |___|',
+    ];
+    const BOAT = [
+        '      |\\      ',
+        '      | \\     ',
+        '      |  \\    ',
+        '      |   \\   ',
+        '      |____\\  ',
+        '  ____|_______ ',
+        '  \\__________/ ',
+    ];
+    function sprite(art, ax, ay, opts) {
+        // ax, ay: bottom centre of the art on screen
+        const rows = art.length, cols = Math.max(...art.map((r) => r.length));
+        const cw = opts.cw, ch = opts.ch;
+        ctx.save();
+        ctx.font = `600 ${ch + 1}px ui-monospace, "SF Mono", Menlo, monospace`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let r = 0; r < rows; r++) {
+            const line = opts.flip ? art[r].split('').reverse().map((c) => c === '/' ? '\\' : c === '\\' ? '/' : c).join('') : art[r];
+            for (let c = 0; c < line.length; c++) {
+                const g = line[c];
+                if (g === ' ') continue;
+                const x = ax + (c - cols / 2 + 0.5) * cw, y = ay - (rows - r - 0.5) * ch;
+                ctx.fillStyle = g === '@' ? 'rgba(255, 214, 130, 0.98)' : `rgba(${opts.rgb}, ${opts.alpha})`;
+                ctx.fillText(g, x, y);
+            }
+        }
+        ctx.restore();
+    }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function off(key, t) {
@@ -27,9 +67,14 @@
         // 1. paint the island, cottage and boat into the hidden mask with effects.js's own drawing
         mctx.setTransform(1, 0, 0, 1, 0, 0);
         mctx.clearRect(0, y0, cw, y1 - y0);
-        const real = ctx;
+        const real = ctx, realCottage = window.drawCottage;
+        let cottageAt = null;
+        window.drawCottage = (x, gy) => { cottageAt = [x, gy]; };
         ctx = mctx;
-        try { drawIsland(); drawBoat(time); } finally { ctx = real; }
+        try { drawIsland(); } finally { ctx = real; window.drawCottage = realCottage; }
+        // move the boat along without painting it (its sprite is drawn below)
+        scratch.width = scratch.width || 2; ctx = sctxScratch;
+        try { drawBoat(time); } finally { ctx = real; }
         const data = mctx.getImageData(0, y0, cw, y1 - y0).data;
         const px = (x, y) => { const i = ((Math.floor(y) - y0) * cw + Math.max(0, Math.min(cw - 1, Math.floor(x)))) * 4; return [data[i], data[i + 1], data[i + 2], data[i + 3]]; };
         // the most solid sample in the cell, so thin things like the mast and sails still show
@@ -88,5 +133,29 @@
         ctx.drawImage(layer, 0, y0, cw, y1 - y0);
         ctx.restore();
         ctx.drawImage(layer, 0, y0, cw, y1 - y0);
+
+        const warmAt = (x, y) => { let d = Math.abs(Math.atan2(y - ly, x - lx) - ang); if (d > Math.PI) d = 2 * Math.PI - d; return Math.max(0, 1 - d / 0.2); };
+        const tint = (w) => `${Math.round(200 + w * 55)}, ${Math.round(215 + w * 10)}, ${Math.round(245 - w * 120)}`;
+        // the cottage, sitting on the ridge, with chimney smoke rising as little dots
+        if (cottageAt) {
+            const [cx, gy] = cottageAt, w = warmAt(cx, gy - 20);
+            // clear the island characters behind it so its outline reads cleanly
+                        sprite(COTTAGE, cx, gy + 2, { cw: 6.5, ch: 9, rgb: tint(w), alpha: 0.95 });
+            if (!reduce) for (let k = 0; k < 5; k++) {
+                const p = ((t * 0.25 + k / 5) % 1), sx = cx + 6.5 * 3 + Math.sin(p * 6 + t) * 4 + p * 10, sy = gy - 9 * 7 - p * 45;
+                ctx.fillStyle = `rgba(200, 215, 240, ${0.55 * (1 - p)})`;
+                ctx.font = '600 9px ui-monospace, Menlo, monospace'; ctx.fillText(p < 0.4 ? 'o' : '.', sx, sy);
+            }
+        }
+        // the sailboat on the water, facing the way it is drifting
+        if (boat && boat.x) {
+            const bx = boat.x, by = H() * HORIZON() + 26 + Math.sin(t * 1.3) * 1.6, w = warmAt(bx, by - 20);
+            ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(t * 0.9) * 0.035);
+            sprite(BOAT, 0, 0, { cw: 6, ch: 9, rgb: tint(w), alpha: 0.95, flip: boat.dir < 0 });
+            ctx.restore();
+            // a broken reflection under it
+            ctx.fillStyle = 'rgba(170, 190, 230, 0.35)'; ctx.font = '600 9px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+            for (let k = 0; k < 3; k++) ctx.fillText('~ ~ ~'.slice(0, 5 - k * 2), bx + Math.sin(t * 2 + k) * 3, by + 8 + k * 8);
+        }
     };
 })();
