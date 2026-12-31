@@ -184,7 +184,8 @@
     </style>
 </head>
 <body>
-    <canvas id="constellation-canvas"></canvas>
+    <canvas id="constellation-canvas" aria-hidden="true" style="visibility:hidden"></canvas>
+    <canvas id="dots-canvas" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none"></canvas>
 
     <!-- Clickable moon hitbox -->
     <a href="https://science.nasa.gov/moon/daily-moon-guide/" target="_blank" id="moon-link" style="
@@ -241,6 +242,7 @@
 
     <script src="sky-extras.js?v=5"></script>
     <script src="effects.js?v=112"></script>
+    <script src="dots.js?v=3"></script>
     <script>
         // sit the tagline right on the horizon line (desktop), with the links just under it
         (function alignToHorizon() {
