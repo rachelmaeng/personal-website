@@ -671,7 +671,7 @@ function animate() {
     drawMoon();
     drawOcean(time);
     drawIsland();
-    drawLighthouse();
+    (typeof drawLighthouseCode === 'function' ? drawLighthouseCode : drawLighthouse)(time);
     drawBoat(time);
     drawBeam(time);
 
