@@ -112,14 +112,14 @@
         // stars as characters that swell and dim
         const vis = pal.stars;
         for (const s of stars) {
-            const x = s.x * W + (mouse.sx - W / 2) * -0.004, y = s.y * HZ;
+            const x = s.x * W, y = s.y * HZ;
             const tw = reduce ? 0.7 : 0.5 + 0.5 * Math.sin(t * s.sp + s.p), peak = Math.pow(Math.max(0, Math.sin(t * s.sp + s.p)), 12);
             const size = 6 + s.s * 6 + peak * 5;
             font(size);
             put(s.s > 0.8 ? (peak > 0.4 ? '*' : '+') : s.s > 0.45 ? '·' : '.', x, y, 225, 232, 255, (0.25 + 0.75 * tw) * vis * (0.4 + s.s * 0.6));
         }
         // the moon: a disc of characters shaded by its real phase, with a soft halo
-        const mx = W * 0.82 + (mouse.sx - W / 2) * -0.008, my = H * 0.12, mr = narrow ? 20 : 28;
+        const mx = W * 0.82, my = H * 0.12, mr = narrow ? 20 : 28;
         const halo = ctx.createRadialGradient(mx, my, mr * 0.6, mx, my, mr * 5);
         halo.addColorStop(0, 'rgba(230,225,200,0.16)'); halo.addColorStop(1, 'rgba(230,225,200,0)');
         ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, mr * 5, 0, 7); ctx.fill();
@@ -163,7 +163,7 @@
         ctx.fillStyle = g; ctx.fillRect(0, HZ, W, H - HZ);
         const mx = W * 0.82, rows = narrow ? 22 : 30;
         const box = document.querySelector('.home-content')?.getBoundingClientRect();
-        const par = (mouse.sx - W / 2) / W;
+        const par = 0;
         for (let k = 0; k < rows; k++) {
             const q = (k + 1) / rows, y = HZ + 3 + (H - HZ) * Math.pow(q, 1.7);
             const size = 5 + q * 10, cw = size * 0.78, z = 1 / (0.05 + q);
@@ -201,7 +201,7 @@
 
     // ---------- island, trees, cottage ----------
     function drawIsland(pal, t, ang) {
-        const par = (mouse.sx - W / 2) * -0.012;
+        const par = 0;
         const CW = 5.5, CH = 7;
         font(8);
         const a = -0.03 * W, b = (narrow ? 0.7 : 0.58) * W;
@@ -250,7 +250,10 @@
     }
 
     function drawCottage(t, ang, par) {
-        const cx = LX() - W * 0.07 + par, gy = HZ - islandTop(cx - par) + 2;
+        const cx = LX() - W * 0.07;
+        const wFoot = narrow ? 44 : 62;
+        let lowest = Infinity; for (let k = -0.6; k <= 0.9; k += 0.1) lowest = Math.min(lowest, islandTop(cx + k * wFoot));
+        const gy = HZ - lowest + 3;
         const w = narrow ? 44 : 62, h = w * 0.55, dpt = w * 0.45, roof = w * 0.42;
         // a little box seen from the front-right: front face, side face, two roof planes
         const f = [[cx - w / 2, gy], [cx + w / 2, gy], [cx + w / 2, gy - h], [cx - w / 2, gy - h]];
@@ -465,7 +468,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; lastFont = '';
         drawSky(pal, t);
-        drawMeteors(pal); drawGulls(t, pal);
+        drawMeteors(pal);
         drawSea(pal, t, ang);
         drawFog(t);
         drawIsland(pal, t, ang);
