@@ -229,7 +229,8 @@
             for (let yy = -r; yy <= r; yy += 6) for (let xx = -r; xx <= r; xx += 5) {
                 const d = Math.hypot(xx, yy) / r; if (d > 1) continue;
                 const nz = Math.sqrt(1 - d * d), lv = clamp(0.2 + (xx / r) * 0.35 - (yy / r) * 0.3 + nz * 0.35, 0.08, 1);
-                put(glyph(lv, `t${fx}|${xx}|${yy}`, t), cx + xx, cy + yy, 150, 190, 175, 0.35 + lv * 0.6);
+                const sway = reduce ? 0 : Math.sin(t * 0.9 + fx * 17) * (r - yy) * 0.06;
+                put(glyph(lv, `t${fx}|${xx}|${yy}`, t), cx + xx + sway, cy + yy, 150, 190, 175, 0.35 + lv * 0.6);
             }
             for (let yy = cy + r * 0.8; yy < gy; yy += 6) put('|', cx, yy, 150, 165, 200, 0.6);
         }
@@ -467,6 +468,147 @@
         }
     }
 
+
+    // ================= life: dolphins, a whale, a buoy, fish, fireflies, a wanderer =================
+    const pods = []; let nextPod = new URLSearchParams(location.search).has('dolphins') ? 0.5 : 3;
+    const DOLPHIN = [[0.52, 0.01], [0.44, -0.04], [0.34, -0.06], [0.28, -0.11], [0.1, -0.15], [0.02, -0.16], [-0.06, -0.33], [-0.02, -0.15], [-0.2, -0.12], [-0.38, -0.06], [-0.48, -0.02], [-0.6, -0.15], [-0.55, 0], [-0.6, 0.13], [-0.47, 0.03], [-0.3, 0.07], [-0.05, 0.13], [0.2, 0.12], [0.34, 0.06], [0.44, 0.04]];
+    function textBox() { return document.querySelector('.home-content')?.getBoundingClientRect(); }
+    function spawnPod(t) {
+        const box = textBox();
+        for (let tries = 0; tries < 8; tries++) {
+            const q = 0.3 + Math.random() * 0.5, wy = HZ + 8 + (H - HZ) * Math.pow(q, 1.5);
+            const dir = Math.random() < 0.5 ? 1 : -1, scale = 0.75 + q * 1.1;
+            const x0 = W * (0.08 + Math.random() * 0.6), D = 280 * scale;
+            if (box && x0 + D > box.left - 40 && x0 - D < box.right + 40 && wy > box.top - 60 && wy < box.bottom + 40) continue;
+            const n = Math.random() < 0.6 ? 1 : 2;
+            for (let i = 0; i < n; i++) pods.push({ x0: x0 - dir * i * 110 * scale, wy: wy + i * 6 * scale, dir, scale: scale * (1 - i * 0.12), t0: t + i * 0.7, dur: 1.9 + Math.random() * 0.3, D, A: 62 * scale });
+            return;
+        }
+    }
+    function drawDolphins(t, ang) {
+        if (reduce) return;
+        if (t > nextPod) { spawnPod(t); nextPod = t + 7 + Math.random() * 8; }
+        for (let i = pods.length - 1; i >= 0; i--) {
+            const d = pods[i], p = (t - d.t0) / d.dur;
+            if (p < 0) continue;
+            if (p > 1.25) { pods.splice(i, 1); continue; }
+            const s = d.scale;
+            // splash where it leaves and where it lands
+            font(7 + s * 4);
+            for (const [sp, pp] of [[0, p], [1, p - 1]]) {
+                if (pp < 0 || pp > 0.35) continue;
+                const sx = d.x0 + d.dir * d.D * sp, k = pp / 0.35;
+                for (let j = 0; j < 7; j++) { const a = -Math.PI / 2 + (j - 3) * 0.35; const rr = k * 26 * s; put(k < 0.5 ? "'" : '.', sx + Math.cos(a) * rr, d.wy + Math.sin(a) * rr * 1.4 + k * k * 30 * s, 220, 235, 255, (1 - k) * 0.9); }
+                put('~', sx, d.wy + 2, 220, 235, 255, 0.7 * (1 - k));
+            }
+            if (p > 1) continue;
+            const x = d.x0 + d.dir * d.D * p, y = d.wy - d.A * Math.sin(Math.PI * p);
+            const dx = d.dir * d.D, dy = -d.A * Math.PI * Math.cos(Math.PI * p);
+            const a = Math.atan2(dy, Math.abs(dx)), L = 96 * s;
+            // body in its own frame, flipped for direction, rotated to the arc
+            const poly = DOLPHIN.map(([u, v]) => { const vx = u * L, vy = v * L; return [x + (vx * Math.cos(a) - vy * Math.sin(a)) * d.dir, y + vx * Math.sin(a) + vy * Math.cos(a)]; });
+            const bm = inBeam(x, y, ang, 0.16);
+            font(6 + s * 3.5);
+            const cw = 4 + s * 2.6, chh = 5 + s * 3.2;
+            const xs = poly.map((q) => q[0]), ys = poly.map((q) => q[1]);
+            for (let yy = Math.min(...ys) + chh / 2; yy < Math.max(...ys); yy += chh) for (let xx = Math.min(...xs) + cw / 2; xx < Math.max(...xs); xx += cw) {
+                if (yy > d.wy - 1 || !inPoly(poly, xx, yy)) continue;
+                const up = (d.wy - yy) / d.A, lv = clamp(0.35 + up * 0.2, 0.2, 0.7);
+                put(glyph(lv, `d${i}|${Math.round((xx - x) / cw)}|${Math.round((yy - y) / chh)}`, t), xx, yy, mix(150, 255, bm), mix(180, 215, bm), mix(230, 150, bm), 0.4 + lv * 0.4);
+            }
+            // a crisp outline: characters that follow each edge's direction
+            font(7 + s * 4);
+            for (let k = 0; k < poly.length; k++) {
+                const [ax, ay] = poly[k], [bx, by] = poly[(k + 1) % poly.length];
+                const len = Math.hypot(bx - ax, by - ay), steps = Math.max(1, Math.round(len / (cw * 0.9)));
+                const e = Math.atan2(by - ay, bx - ax), deg = ((e * 180 / Math.PI) + 180) % 180;
+                const ch = deg < 22 || deg > 158 ? '-' : deg < 68 ? '\\' : deg < 112 ? '|' : '/';
+                for (let j = 0; j < steps; j++) {
+                    const px = ax + (bx - ax) * (j / steps), py = ay + (by - ay) * (j / steps);
+                    if (py > d.wy - 1) continue;
+                    put(ch, px, py, mix(215, 255, bm), mix(230, 225, bm), 255 - bm * 90, 0.95);
+                }
+            }
+            // its eye
+            { const ex = x + (0.36 * Math.cos(a) + 0.02 * Math.sin(a)) * L * d.dir, ey = y + 0.36 * Math.sin(a) * L - 0.02 * Math.cos(a) * L; if (ey < d.wy) { font(6 + s * 3); put('•', ex, ey, 20, 30, 60, 0.9); } }
+            // drips trailing off the tail
+            font(7);
+            for (let j = 1; j < 4; j++) { const tx = x - Math.cos(a) * d.dir * L * (0.5 + j * 0.12), ty = y - Math.sin(a) * L * 0.55 + j * 8; if (ty < d.wy) put('.', tx, ty, 220, 235, 255, 0.6 - j * 0.15); }
+        }
+    }
+    // a whale far out: a dark back rolls up, blows a spout, and slips under again
+    let whale = null, nextWhale = 12;
+    function drawWhale(t) {
+        if (reduce) return;
+        if (!whale && t > nextWhale) whale = { x: W * (0.62 + Math.random() * 0.33), t0: t };
+        if (!whale) return;
+        const p = (t - whale.t0) / 7;
+        if (p > 1) { whale = null; nextWhale = t + 18 + Math.random() * 14; return; }
+        const y = HZ + 7, up = Math.sin(Math.PI * clamp(p * 1.3, 0, 1));
+        font(7);
+        for (let k = -6; k <= 6; k++) { const h = Math.sqrt(Math.max(0, 1 - (k / 6.5) ** 2)) * 7 * up; if (h < 1) continue; put(h > 4 ? '#' : '=', whale.x + k * 4.5, y - h, 120, 140, 185, 0.7); }
+        if (p > 0.25 && p < 0.7) {
+            const q = (p - 0.25) / 0.45;
+            for (let j = 0; j < 14; j++) { const a = -Math.PI / 2 + (hash(j, 1) - 0.5) * 0.9; const rr = q * (18 + hash(j, 2) * 16); put(hash(j, 3) > 0.5 ? ':' : '.', whale.x - 8 + Math.cos(a) * rr, y - 10 + Math.sin(a) * rr + q * q * 10, 225, 235, 255, (1 - q) * 0.8); }
+        }
+    }
+    // little fish that flip out of the water near the island
+    const fish = []; let nextFish = 5;
+    function drawFish(t) {
+        if (reduce) return;
+        if (t > nextFish) { fish.push({ x: W * (0.05 + Math.random() * 0.5), y: HZ + 14 + Math.random() * 60, t0: t, dir: Math.random() < 0.5 ? 1 : -1 }); nextFish = t + 3 + Math.random() * 5; }
+        font(8);
+        for (let i = fish.length - 1; i >= 0; i--) {
+            const f = fish[i], p = (t - f.t0) / 0.8; if (p > 1.4) { fish.splice(i, 1); continue; }
+            if (p <= 1) font(11); put(f.dir > 0 ? '><>' : '<><', f.x + f.dir * p * 26, f.y - Math.sin(Math.PI * p) * 18, 200, 225, 255, 0.85);
+            if (p > 0.9) { const k = (p - 0.9) / 0.5; put('°', f.x + f.dir * 26, f.y - k * 6, 220, 235, 255, 1 - k); put('~', f.x + f.dir * 26, f.y + 1, 220, 235, 255, 0.6 * (1 - k)); }
+        }
+    }
+    // a buoy with a red light, rocking on the swell
+    function drawBuoy(t, ang) {
+        const x = W * (narrow ? 0.78 : 0.56), y = HZ + (H - HZ) * 0.2 + Math.sin(t * 1.2) * 2, tilt = Math.sin(t * 1.2 + 0.7) * 0.12;
+        const box = textBox(); if (box && x > box.left - 30 && x < box.right + 30 && y > box.top - 30 && y < box.bottom + 30) return;
+        const bm = inBeam(x, y, ang, 0.16);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+        font(11);
+        put('/\\', 0, -26, 200, 215, 245, 0.85); put('||', 0, -17, 200, 215, 245, 0.85);
+        put('[##]', 0, -7, mix(205, 255, bm), mix(95, 200, bm), mix(100, 120, bm), 0.9);
+        put('~~~~~', 0, 3, 200, 225, 255, 0.5);
+        const on = Math.sin(t * 2.4) > 0.55;
+        if (on) { font(12); put('●', 0, -36, 255, 90, 80, 1); const g = ctx.createRadialGradient(0, -36, 0, 0, -36, 28); g.addColorStop(0, 'rgba(255,90,80,0.4)'); g.addColorStop(1, 'rgba(255,90,80,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -36, 28, 0, 7); ctx.fill(); }
+        ctx.restore();
+    }
+    // fireflies around the trees at night
+    const flies = Array.from({ length: 16 }, () => ({ fx: Math.random(), dy: Math.random(), p: Math.random() * 6, s: 0.3 + Math.random() * 0.6 }));
+    function drawFireflies(t, pal) {
+        if (pal.stars < 0.4) return;
+        font(9);
+        for (const f of flies) {
+            const tx = W * (0.03 + f.fx * 0.27), gy = HZ - islandTop(tx);
+            const x = tx + Math.sin(t * f.s + f.p) * 14, y = gy - 10 - f.dy * 40 + Math.cos(t * f.s * 1.3 + f.p) * 8;
+            const a = Math.pow(Math.max(0, Math.sin(t * 1.5 * f.s + f.p * 2)), 4) * pal.stars;
+            if (a < 0.05) continue;
+            put('•', x, y, 255, 225, 130, a);
+        }
+    }
+    // someone with a lantern, walking from the cottage to the lighthouse and back
+    function drawWalker(t) {
+        const hg = houseGeom(), x0 = hg.cx + hg.w * 0.2, x1 = LX() - 30;
+        const period = 26, ph = reduce ? 0.25 : ((t % period) / period);
+        const out = ph < 0.5, p = out ? ph * 2 : (1 - ph) * 2;
+        const e = p * p * (3 - 2 * p), x = mix(x0, x1, e);
+        const pausing = (p < 0.08 || p > 0.92);
+        const y = HZ - islandTop(x) - 1, step = pausing || reduce ? 0 : Math.sin(t * 7) * 1.2;
+        font(10);
+        put('o', x, y - 22, 225, 232, 250, 0.95);
+        put('|', x, y - 13, 225, 232, 250, 0.95);
+        put(step > 0 ? '/\\' : '||', x, y - 4, 225, 232, 250, 0.9);
+        const lx = x + (out ? 7 : -7), ly = y - 11 + Math.abs(step) * 0.5;
+        put('*', lx, ly, 255, 214, 130, 1);
+        const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 26); g.addColorStop(0, 'rgba(255,210,120,0.3)'); g.addColorStop(1, 'rgba(255,210,120,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, 26, 0, 7); ctx.fill();
+    }
+
     // ---------- frame ----------
     let last = 0;
     function frame(now) {
@@ -483,8 +625,10 @@
         drawSky(pal, t);
         drawMeteors(pal);
         drawSea(pal, t, ang);
+        drawWhale(t); drawBuoy(t, ang); drawFish(t); drawDolphins(t, ang);
         drawFog(t);
         drawIsland(pal, t, ang);
+        drawFireflies(t, pal); drawWalker(t);
         drawLighthouse(pal, t, ang);
         drawBoat(t, ang);
         drawBeam(ang);
