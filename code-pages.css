@@ -65,7 +65,8 @@ body { font-family: var(--mono); font-feature-settings: normal; letter-spacing: 
 .content-page:not(.cabin-main) { padding-top: 4.25rem; }
 .page-header { margin-bottom: 2.5rem; }
 .page-title { line-height: 1; }
-.code-title { display: block; width: 100%; height: 150px; }
+.code-title { display: block; width: 100%; height: 108px; }
+@media (max-width: 640px) { .code-title { height: 66px; } }
 .page-description { font-family: var(--mono) !important; font-size: 1rem; color: var(--text-2); margin-top: 0.1rem; }
 
 /* words the beam can light: gold inside it, moonlit outside (positions come from code-type.js) */

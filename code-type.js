@@ -16,11 +16,10 @@
     // ---------- the heading ----------
     const title = document.querySelector('.code-title'); let T = null;
     function buildTitle() {
-        const room = title.parentElement.clientWidth, m = document.createElement('canvas').getContext('2d'), face = (px) => `600 ${px}px Inter, sans-serif`;
-        m.font = face(100); if ('letterSpacing' in m) m.letterSpacing = '-4px';
-        const px = Math.min(128, room / (m.measureText('Projects').width / 100) * 0.99); // every page's heading is the same size
+        const room = title.parentElement.clientWidth, face = (px) => `600 ${px}px Inter, sans-serif`;
+        const px = clamp(room * 0.155, 46, 88); // the same size on every page: about 54px on a phone, 88px on a computer
         title.style.height = Math.ceil(px * 1.22) + 'px'; T = fit(title);
-        const cw = px > 100 ? 5 : 3.9, ch = cw * 1.3, nx = Math.ceil(T.w / cw), ny = Math.ceil(T.h / ch), k = 4, c = document.createElement('canvas');
+        const cw = px / 24, ch = cw * 1.3, nx = Math.ceil(T.w / cw), ny = Math.ceil(T.h / ch), k = 4, c = document.createElement('canvas');
         c.width = nx * k; c.height = ny * k; const x = c.getContext('2d', { willReadFrequently: true });
         x.scale(k / cw, k / ch); x.font = face(px); if ('letterSpacing' in x) x.letterSpacing = (-px * 0.04) + 'px'; x.fillText(title.dataset.text, -px * 0.04, px * 0.93);
         const d = x.getImageData(0, 0, c.width, c.height).data; T.cells = []; T.size = cw * 1.62; T.px = px;
