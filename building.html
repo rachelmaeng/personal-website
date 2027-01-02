@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="pages.css?v=11">
+    <link rel="stylesheet" href="code-pages.css?v=1">
 </head>
 <body>
     <canvas id="constellation-canvas"></canvas>
@@ -31,23 +32,21 @@
         </div>
 
         <section class="content-section">
-            <div class="board">
-                <figure class="pin">
-                    <a class="polaroid" href="https://www.boompay.app/integrations" target="_blank" rel="noopener" style="--tilt:-2.5deg; --tape:-4deg">
-                        <span class="tape"></span>
-                        <span class="photo"><img src="boom-integrations.jpg" alt="Boom integrations page" loading="lazy"></span>
-                        <span class="caption">Boom integrations</span>
+            <div class="project-board">
+                <div>
+                    <a class="project" href="https://www.boompay.app/integrations" target="_blank" rel="noopener">
+                        <span class="code-pic" data-cell="4.4" data-top data-sketch data-frame><img src="boom-integrations.jpg" alt="Boom integrations page"></span>
+                        <span class="project-name">Boom integrations</span>
                     </a>
-                    <figcaption>Wrote and shipped Boom's integrations page, from copy to launch.</figcaption>
-                </figure>
-                <figure class="pin">
-                    <a class="polaroid" href="https://girlhud.xyz/" target="_blank" rel="noopener" style="--tilt:2deg; --tape:5deg; --tape-color: rgba(214, 160, 170, 0.55)">
-                        <span class="tape"></span>
-                        <span class="photo"><img src="girlhud.jpg" alt="GirlHud theme customizer" loading="lazy"></span>
-                        <span class="caption">GirlHud</span>
+                    <p class="project-text">Wrote and shipped Boom's integrations page, from copy to launch.</p>
+                </div>
+                <div>
+                    <a class="project" href="https://girlhud.xyz/" target="_blank" rel="noopener">
+                        <span class="code-pic" data-cell="4.4" data-top data-sketch data-frame><img src="girlhud.jpg" alt="GirlHud theme customizer"></span>
+                        <span class="project-name">GirlHud</span>
                     </a>
-                    <figcaption>A theme customizer for Claude Code, so your terminal looks like yours.</figcaption>
-                </figure>
+                    <p class="project-text">A theme customizer for Claude Code, so your terminal looks like yours.</p>
+                </div>
             </div>
         </section>
     </main>
@@ -65,7 +64,9 @@
     </footer>
 
     <script src="sky-extras.js?v=5"></script>
-    <script src="inner-sky.js?v=4"></script>
+    <script src="code-kit.js?v=1"></script>
+    <script src="code-pages.js?v=1"></script>
+    <script src="code-pictures.js?v=1"></script>
     <script src="site.js?v=1"></script>
 </body>
 </html>

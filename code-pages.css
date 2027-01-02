@@ -1,0 +1,56 @@
+/* The homepage's code theme on every inner page. Loads after pages.css (type, column, lists, footer). */
+@property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+:root {
+    --bg: #0C1226;
+    --text: #F2F5FC;
+    --text-2: rgba(225, 232, 248, 0.82);
+    --text-3: rgba(225, 232, 248, 0.68);
+    --line: rgba(200, 215, 245, 0.13);
+    --accent: #F1C97A;
+}
+/* the scrollbar's room is always there, so the nav sits in the same spot on every tab */
+html { overflow-y: scroll; background: var(--bg); scrollbar-color: rgba(200, 215, 245, 0.25) var(--bg); }
+
+/* moving between tabs: the sky melts into the next one and the nav stays exactly where it is */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: nav; animation: none; z-index: 70; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+.site-nav a, .site-name, .page-title, .content-section p, .list-item-link, .tab, .footer-content { text-shadow: 0 1px 10px rgba(5, 10, 30, 0.55); }
+.site-nav a:hover { color: #fff; }
+.footer-content { border-top: none; }
+
+/* room at the end of the page for the scene to come forward (see clearing() in code-pages.js) */
+@media (max-width: 999px) { .content-page:not(.cabin-main) { padding-bottom: 15rem; } }
+
+/* ===== Pictures in characters that clear to the photo under your cursor ===== */
+.code-pic { position: relative; display: block; --x: 50%; --y: 50%; --r: 0px; transition: --r 0.55s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.code-pic img {
+    display: block; width: 100%; object-fit: cover;
+    -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 50px), rgba(0, 0, 0, var(--rest, 0.3)) var(--r));
+            mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) - 50px), rgba(0, 0, 0, var(--rest, 0.3)) var(--r));
+}
+.code-pic[data-sketch] { --rest: 0.07; }
+.code-pic canvas:not(.code-frame) {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) - 50px), #000 var(--r));
+            mask-image: radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r) - 50px), #000 var(--r));
+}
+.code-pic .code-frame { position: absolute; left: -15px; top: -15px; width: calc(100% + 30px); height: calc(100% + 30px); pointer-events: none; transition: filter 0.3s ease; }
+a:hover > .code-pic, a:focus-visible > .code-pic { --r: 560px; }
+a:hover > .code-pic .code-frame, a:focus-visible > .code-pic .code-frame { filter: sepia(1) saturate(3) brightness(1.25); }
+.code-pic.plain img { -webkit-mask-image: none; mask-image: none; }
+@media (hover: none) { /* phones have no cursor: the photo shows through more */
+    .code-pic img { -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.62) 0 0); mask-image: linear-gradient(rgba(0, 0, 0, 0.62) 0 0); }
+    .code-pic canvas:not(.code-frame) { opacity: 0.6; }
+}
+
+/* ===== Projects ===== */
+.project-board { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 3.25rem; padding: 15px 15px 0; }
+.project { display: block; text-decoration: none; }
+.project img { aspect-ratio: 4 / 3; object-position: top; }
+.project-name { display: block; margin-top: 1.75rem; font-size: 1rem; font-weight: 500; color: var(--text); transition: color 0.2s ease; }
+.project:hover .project-name, .project:focus-visible .project-name { color: var(--accent); }
+.content-section .project-text { margin: 0.3rem 0 0; font-size: 0.9rem; line-height: 1.6; text-shadow: 0 1px 10px rgba(5, 10, 30, 0.55); }
+@media (max-width: 640px) { .project-board { grid-template-columns: 1fr; } }

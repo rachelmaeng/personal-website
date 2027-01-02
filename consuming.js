@@ -1,4 +1,5 @@
-// Consuming: a boat cabin. Each object opens a close-up: tape deck, corkboard, old computer, recipe book.
+// Consuming: a boat cabin in characters. Each object opens a close-up: cassettes, film posters, old computer, recipe book.
+// Needs code-kit.js, code-pictures.js and code-closeups.js.
 
 const SONGS = [
     ["Knockin' on Heaven's Door", "Guns N' Roses", "https://open.spotify.com/track/4JiEyzf0Md7KEFFGWDDdCr", "https://i.scdn.co/image/ab67616d00001e0292d21aef6c0d288cc4c05973"],
@@ -31,66 +32,53 @@ const FILMS = {
     ],
 };
 
-// Muted label colors for the tapes
-const LABELS = ['#E9DFC8', '#D9C3B0', '#C9D3C4', '#E3CFA4', '#CDD4DE', '#E6C9C3', '#D8D0E2', '#E9DFC8'];
+// Label colors for the tapes until their album cover loads
+const LABELS = [[233, 223, 200], [217, 195, 176], [201, 211, 196], [227, 207, 164], [205, 212, 222], [230, 201, 195], [216, 208, 226], [233, 223, 200]];
 
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
-// ===== Tape deck =====
+// ===== Cassettes =====
 let current = -1;
 const rack = document.getElementById('tapeRack');
+const covers = [];
 rack.innerHTML = SONGS.map((s, i) => `
-    <button class="cassette cassette-small" style="--label:${LABELS[i % LABELS.length]}; --tilt:${[-2, 1.5, -1, 2, -1.5, 1, -2.5, 1.8][i % 8]}deg" data-i="${i}" aria-label="${esc(s[0])} by ${esc(s[1])}">
-        <span class="cassette-label"><span class="label-title">${esc(s[0])}</span></span>
-        <span class="cassette-reels"><span class="reel"></span><span class="tape-window"></span><span class="reel"></span></span>
+    <button class="tape" data-i="${i}" aria-label="${esc(s[0])} by ${esc(s[1])}">
+        <span class="tape-art"><canvas class="art" aria-hidden="true"></canvas></span>${esc(s[0])}
     </button>`).join('');
 rack.addEventListener('click', (e) => {
-    const b = e.target.closest('.cassette-small');
+    const b = e.target.closest('.tape');
     if (b) insertTape(+b.dataset.i);
 });
+function drawRack(t) {
+    rack.querySelectorAll('canvas').forEach((c, i) => CodeArt.cassette(c, { art: covers[i], tint: LABELS[i % LABELS.length], t, size: 5.6 }));
+}
+SONGS.forEach((s, i) => CodeArt.sample(s[3], (art) => { covers[i] = art; }));
 
 function insertTape(i) {
+    i = (i + SONGS.length) % SONGS.length;
     if (i === current) return;
-    current = (i + SONGS.length) % SONGS.length;
-    const [title, artist, url, art] = SONGS[current];
-    const tape = document.getElementById('deckTape');
-    const deck = document.getElementById('deck');
-    tape.classList.remove('inserting');
-    void tape.offsetWidth;
-    tape.style.setProperty('--label', LABELS[current % LABELS.length]);
+    current = i;
+    const [title, artist, url] = SONGS[current];
     document.getElementById('deckTitle').textContent = title;
     document.getElementById('deckArtist').textContent = artist;
-    const img = document.getElementById('deckArt');
-    img.src = art;
-    img.alt = title;
     document.getElementById('deckListen').href = url;
-    tape.classList.add('inserting');
-    deck.classList.add('playing');
-    rack.querySelectorAll('.cassette-small').forEach(b => b.classList.toggle('out', +b.dataset.i === current));
+    rack.querySelectorAll('.tape').forEach(b => b.classList.toggle('out', +b.dataset.i === current));
 }
 function tapeStep(d) { insertTape(current + d); }
 insertTape(0);
 
-// ===== Corkboard =====
-const PINS = ['#C8553D', '#E8C870', '#4F7CAC', '#7FA37A', '#D98AA0'];
-function showBoard() {
-    const board = document.getElementById('corkBoard');
-    const group = (key, label, offset) => `
-        <div class="cork-row">
-            <div class="cork-tag" style="--tilt:${offset ? 2 : -2}deg"><span class="pushpin" style="--pin:#E8C870"></span>${label}</div>
-            ${FILMS[key].map((f, i) => {
-                const tilt = [-3, 2, -1.5, 3, -2.5, 1.5, -2][(i + offset) % 7];
-                const fasten = (i + offset) % 3 === 1
-                    ? `<span class="tape" style="--tape:${tilt > 0 ? -6 : 5}deg"></span>`
-                    : `<span class="pushpin" style="--pin:${PINS[(i + offset) % PINS.length]}"></span>`;
-                return `<a class="poster" href="${f[2]}" target="_blank" rel="noopener" style="--tilt:${tilt}deg; --d:${(i + offset) * 50}ms" title="${esc(f[0])}, ${esc(f[1])}">
-                    ${fasten}<img src="${f[3]}" alt="${esc(f[0])}" loading="lazy">
-                    <span class="poster-tag"><span>${esc(f[0])}</span><small>${esc(f[1])}</small></span></a>`;
-            }).join('')}
-        </div>`;
-    board.innerHTML = group('favorites', 'favorites', 0) + group('recent', 'lately', 3);
-}
-showBoard('favorites');
+// ===== Films: posters in characters that clear to the real one =====
+document.getElementById('filmWall').innerHTML = [['favorites', 'favorites'], ['recent', 'lately']].map(([key, label]) => `
+    <div class="film-row">
+        <h2 class="film-label">${label}</h2>
+        <div class="film-strip">${FILMS[key].map((f) => `
+            <a class="film" href="${f[2]}" target="_blank" rel="noopener">
+                <span class="code-pic" data-cell="5"><img src="${f[3]}?code" alt="" crossorigin="anonymous"></span>
+                <span class="film-name">${esc(f[0])}</span><span class="film-by">${esc(f[1])}</span>
+            </a>`).join('')}
+        </div>
+    </div>`).join('');
+codePictures(document.getElementById('filmWall'));
 
 const SITES = [
     ["17776", "sbnation.com", "https://www.sbnation.com/a/17776-football", "Jon Bois's story about what football looks like in the year 17776."],
@@ -127,49 +115,37 @@ function showSite(i) {
     });
     osTabs.querySelector('.os-tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     document.getElementById('osPage').innerHTML = `
-        <p class="os-url">&gt; http://${esc(domain)}</p>
+        <p class="os-url">${esc(domain)}</p>
         <h3 class="os-name">${esc(name)}</h3>
         <p class="os-blurb">${esc(blurb)}</p>
-        <a class="os-go" href="${url}" target="_blank" rel="noopener">[ open in a new tab ]</a>
-        <p class="os-foot">&larr; &rarr; to switch tabs</p>`;
+        <a class="os-go" href="${url}" target="_blank" rel="noopener">open in a new tab &#8599;</a>`;
 }
 showSite(0);
-(function osClock() {
-    const el = document.getElementById('osClock');
-    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
-    const tick = () => { el.textContent = fmt.format(new Date()); };
-    tick(); setInterval(tick, 15000);
-})();
 
 // ===== Recipe book =====
 let recipeIndex = 0;
 const indexEl = document.getElementById('recipeIndex');
-indexEl.innerHTML = RECIPES.map((r, i) => `<li><button data-i="${i}"><span class="hand">${esc(r[0])}</span><span class="dots"></span><span class="pg">${i + 1}</span></button></li>`).join('');
+indexEl.innerHTML = RECIPES.map((r, i) => `<li><button data-i="${i}"><span>${esc(r[0])}</span><span class="dots"></span><span class="pg">${i + 1}</span></button></li>`).join('');
 indexEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showRecipe(+b.dataset.i); });
 function showRecipe(i) {
     recipeIndex = i;
     const [name, sub, domain, url] = RECIPES[i];
     indexEl.querySelectorAll('button').forEach((b, k) => b.classList.toggle('active', k === i));
     const page = document.getElementById('recipePage');
-    page.classList.remove('flip');
-    void page.offsetWidth;
     page.innerHTML = `
-        <p class="page-num">${i + 1}</p>
-        <h3 class="recipe-name hand">${esc(name)}</h3>
+        <h3 class="recipe-name">${esc(name)}</h3>
         ${sub ? `<p class="recipe-sub">${esc(sub)}</p>` : ''}
-        <span class="recipe-rule"></span>
         <p class="recipe-from">from ${esc(domain)}</p>
         <a class="recipe-go" href="${url}" target="_blank" rel="noopener">read the recipe &#8599;</a>
         <div class="page-turn">
             <button onclick="showRecipe(${(i - 1 + RECIPES.length) % RECIPES.length})" aria-label="Previous recipe">&larr;</button>
             <button onclick="showRecipe(${(i + 1) % RECIPES.length})" aria-label="Next recipe">&rarr;</button>
         </div>`;
-    page.classList.add('flip');
 }
 showRecipe(0);
 
 // ===== Opening and closing close-ups =====
-const TITLES = { music: 'on the tape deck', films: 'on the wall', websites: 'open tabs', recipes: 'the recipe book' };
+const VIEWS = ['music', 'films', 'websites', 'recipes'];
 const viewer = document.getElementById('viewer');
 const cabin = document.getElementById('cabin');
 let openView = null, lastFocus = null;
@@ -215,73 +191,22 @@ document.addEventListener('keydown', (e) => {
     if (openView === 'recipes' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) showRecipe((recipeIndex + (e.key === 'ArrowRight' ? 1 : -1) + RECIPES.length) % RECIPES.length);
 });
 const fromHash = location.hash.slice(1);
-if (TITLES[fromHash]) setTimeout(() => openClose(fromHash), 500);
+if (VIEWS.includes(fromHash)) setTimeout(() => openClose(fromHash), 500);
 
-// ===== Porthole: stars twinkle and the drawn lighthouse turns its light =====
-(function porthole() {
-    const cv = document.getElementById('portholeSky');
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const LX = 0.775, LY = 0.42; // where the drawn lighthouse lamp is, inside the glass
-    const stars = Array.from({ length: 26 }, () => ({ x: 0.15 + Math.random() * 0.7, y: 0.1 + Math.random() * 0.38, r: 0.4 + Math.random() * 0.8, t: Math.random() * 6, s: 0.6 + Math.random() * 1.4 }));
-    function size() { const r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; }
-    window.addEventListener('resize', size); size();
-    function frame() {
-        const w = cv.width, h = cv.height, t = performance.now() / 1000;
-        ctx.clearRect(0, 0, w, h);
-        for (const s of stars) {
-            const a = Math.pow(Math.max(0, Math.sin(t * s.s + s.t)), 4) * 0.9;
-            ctx.fillStyle = `rgba(240,240,255,${a})`;
-            ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r * dpr * (w / 300), 0, 7); ctx.fill();
-        }
-        const turn = reduce ? 0.5 : Math.pow(Math.max(0, Math.cos(t * 0.7)), 6);
-        const lx = LX * w, ly = LY * h, rad = (0.04 + turn * 0.12) * w;
-        const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, rad);
-        g.addColorStop(0, `rgba(255,220,140,${0.35 + turn * 0.6})`); g.addColorStop(1, 'rgba(255,220,140,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, rad, 0, 7); ctx.fill();
-        // its sweep across the water
-        if (turn > 0.05) {
-            const bg = ctx.createLinearGradient(lx, ly, lx - w * 0.6, ly + h * 0.1);
-            bg.addColorStop(0, `rgba(255,220,150,${turn * 0.25})`); bg.addColorStop(1, 'rgba(255,220,150,0)');
-            ctx.fillStyle = bg;
-            ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - w * 0.7, ly - h * 0.06); ctx.lineTo(lx - w * 0.7, ly + h * 0.12); ctx.closePath(); ctx.fill();
-        }
-        requestAnimationFrame(frame);
+// The object in the open close-up keeps moving: reels turn, characters flicker
+let rackAt = -9;
+CodeKit.loop((t, now) => {
+    if (!openView) { rackAt = -9; return; }
+    if (openView === 'music') {
+        CodeArt.cassette(document.getElementById('deckTape'), { art: covers[current], tint: LABELS[current % LABELS.length], t, size: 8, turning: true });
+        if (now - rackAt > 500) { rackAt = now; drawRack(t); }
     }
-    requestAnimationFrame(frame);
-})();
+    if (openView === 'websites') CodeArt.monitor(document.getElementById('monitorArt'), t);
+    if (openView === 'recipes') CodeArt.book(document.getElementById('bookArt'), t);
+}, 20);
 
 // Phones: start the swipeable cabin centered on the computer
 (function centerCabin() {
     const wrap = document.getElementById('cabinWrap');
     if (wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2;
-})();
-
-// The room is dark: the cursor carries a warm light, and the lamp keeps a small pool lit
-(function lantern() {
-    const dark = document.getElementById('darkness');
-    if (!dark) return;
-    let x = innerWidth * 0.5, y = innerHeight * 0.55, tx = x, ty = y;
-    const touch = matchMedia('(hover: none)').matches;
-    addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });
-    function frame() {
-        x += (tx - x) * 0.18; y += (ty - y) * 0.18;
-        const t = performance.now() / 1000;
-        const flicker = 1 + Math.sin(t * 7.3) * 0.012 + Math.sin(t * 13.1) * 0.008;
-        const lamp = document.querySelector('.scene-lamp')?.getBoundingClientRect();
-        dark.style.setProperty('--mx', x + 'px');
-        dark.style.setProperty('--my', y + 'px');
-        dark.style.setProperty('--r', (touch ? 0 : 340 * flicker) + 'px');
-        const scr = document.querySelector('.scene-screen')?.getBoundingClientRect();
-        const ph = document.querySelector('.scene-porthole')?.getBoundingClientRect();
-        if (scr) { dark.style.setProperty('--cx', (scr.left + scr.width / 2) + 'px'); dark.style.setProperty('--cy', (scr.top + scr.height / 2) + 'px'); }
-        if (ph) { dark.style.setProperty('--px', (ph.left + ph.width / 2) + 'px'); dark.style.setProperty('--py', (ph.top + ph.height / 2) + 'px'); }
-        if (lamp) {
-            dark.style.setProperty('--lx', (lamp.left + lamp.width / 2) + 'px');
-            dark.style.setProperty('--ly', (lamp.top + lamp.height / 2) + 'px');
-        }
-        requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
 })();
