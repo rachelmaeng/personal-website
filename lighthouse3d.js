@@ -180,7 +180,7 @@
                 const b = inBeam(x, y, ang, 0.16 + flare * 0.1);
                 const bright = clamp(lv * 0.5 + mp * (0.5 + 0.5 * Math.max(0, h)) + b * 0.7, 0, 1);
                 if (bright < 0.2) continue;
-                const quiet = box && x > box.left - 30 && x < box.right + 30 && y > box.top - 10 && y < box.bottom + 10 ? 0.25 : 1;
+                const quiet = calm(box, x, y); // fades gently behind the text, with no edges
                 const ch = bright > 0.75 ? '~' : bright > 0.5 ? '=' : bright > 0.3 ? '-' : '.';
                 const r = mix(110, 255, b) + mp * 60, gg = mix(140, 225, b) + mp * 60, bb = mix(200, 150, b) + mp * 30;
                 put(ch, x, y, Math.min(255, r), Math.min(255, gg), Math.min(255, bb), (0.18 + bright * 0.7) * (0.5 + q * 0.5) * quiet);
@@ -189,13 +189,21 @@
     }
 
     // ---------- fog drifting low over the water ----------
+    // 1 = full strength, lower near the text: a wide, soft falloff so it never reads as a panel
+    function calm(box, x, y) {
+        if (!box) return 1;
+        const dx = (x - (box.left + box.right) / 2) / (box.width * 0.75), dy = (y - (box.top + box.bottom) / 2) / (box.height * 0.8);
+        return 1 - 0.55 * Math.exp(-(dx * dx + dy * dy));
+    }
     function drawFog(t) {
         font(8);
+        const box = document.querySelector('.home-content')?.getBoundingClientRect();
         for (let y = HZ - 40; y < HZ + 30; y += 7) for (let x = 0; x < W; x += 8) {
             const n = noise(x * 0.012 - t * 0.06, y * 0.05 + t * 0.02);
             if (n < 0.62) continue;
             const a = (n - 0.62) * 0.9 * (1 - Math.abs(y - HZ) / 45);
-            put(n > 0.78 ? ':' : '.', x, y, 200, 212, 235, a);
+            const c = calm(box, x, y);
+            put(n > 0.78 ? ':' : '.', x, y, 200, 212, 235, a * c * c);
         }
     }
 
