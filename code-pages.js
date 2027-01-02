@@ -11,7 +11,7 @@
     const NIGHT = ['#0A0B0F', '#0F1B4A', '#1E3F9E'];
     let W = 0, H = 0, dpr = 1, narrow = false, HZ = 0, colL = 0, colR = 0;
     const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-    let flare = 0;
+    let flare = 0, steered = false;
 
     function layout() {
         dpr = Math.min(devicePixelRatio || 1, 2); W = document.documentElement.clientWidth; H = innerHeight; narrow = W < 1000;
@@ -21,7 +21,7 @@
         if (!mouse.x) { mouse.x = mouse.sx = W * 0.5; mouse.y = mouse.sy = H * 0.97; }
     }
     addEventListener('resize', layout);
-    addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') steered = true; mouse.x = e.clientX; mouse.y = e.clientY; });
 
     // characters thin out gradually toward the text column, with no edge anywhere, so the words stay easy to read
     function calm(x) {
@@ -155,9 +155,11 @@
 
     layout();
     CodeKit.loop((t) => {
+        if (!steered && !reduce) { mouse.x = W * 0.1; mouse.y = H * (0.5 - 0.46 * Math.cos(t * 0.32)); } // until a cursor steers it, the beam sweeps slowly by itself
         mouse.sx += (mouse.x - mouse.sx) * 0.2; mouse.sy += (mouse.y - mouse.sy) * 0.2; flare *= 0.93;
         const pal = getSkyPalette(), lx = towerX(), s = towerS(), baseY = HZ - rockTop(lx) + 3;
         const ly = baseY - CodeKit.LAMP_UP(s, TALL), ang = Math.atan2(mouse.sy - ly, mouse.sx - lx);
+        CodeKit.light = { x: lx, y: ly, ang };
         const lit = (x, y) => CodeKit.inBeam(lx, ly, x, y, ang, 0.15);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); P.reset();
         drawSky(pal, t);
@@ -168,6 +170,7 @@
         CodeKit.lighthouse(P, { lx, baseY, s, tall: TALL, t, ang, flare, small: narrow ? 0.62 : PAGE === 'about' ? 0.86 : 0.76, yaw: (reduce ? 0 : Math.sin(t * 0.12) * 0.25) + (mouse.sx / W - 0.5) * 1.1 });
         if (PAGE === 'about') drawOpenWater(t, lit);
         if (PAGE === 'projects') drawDock(t, lit);
+        ctx.globalAlpha = Math.max(show, 0.5); // the beam stays in view on phones, since it lights the words
         CodeKit.beam(P, { lx, ly, ang, len: Math.max(W, H) * 0.95, strength: narrow ? 0.5 : 0.62 });
         ctx.globalAlpha = 1;
         CodeKit.bloom(cv, ctx, glow);

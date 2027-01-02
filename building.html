@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="pages.css?v=11">
-    <link rel="stylesheet" href="code-pages.css?v=1">
+    <link rel="stylesheet" href="code-pages.css?v=2">
 </head>
 <body>
     <canvas id="constellation-canvas"></canvas>
@@ -27,26 +27,28 @@
 
     <main class="content-page">
         <div class="page-header">
-            <h1 class="page-title">Projects</h1>
-            <p class="page-description">what I'm building</p>
+            <h1 class="page-title"><span class="visually-hidden">Projects</span><canvas class="code-title" data-text="Projects" aria-hidden="true"></canvas></h1>
+            <p class="page-description lit">what I'm building</p>
         </div>
 
         <section class="content-section">
             <div class="project-board">
-                <div>
+                <article>
                     <a class="project" href="https://www.boompay.app/integrations" target="_blank" rel="noopener">
-                        <span class="code-pic" data-cell="4.4" data-top data-sketch data-frame><img src="boom-integrations.jpg" alt="Boom integrations page"></span>
-                        <span class="project-name">Boom integrations</span>
+                        <span class="code-pic" data-cell="5" data-top data-night data-frame><img src="boom-integrations.jpg" alt="Boom integrations page"></span>
+                        <span class="project-name ripple">Boom integrations</span>
+                        <span class="project-at">boompay.app/integrations &#8599;</span>
                     </a>
-                    <p class="project-text">Wrote and shipped Boom's integrations page, from copy to launch.</p>
-                </div>
-                <div>
+                    <p class="project-text lit">Wrote and shipped Boom's integrations page, from copy to launch.</p>
+                </article>
+                <article>
                     <a class="project" href="https://girlhud.xyz/" target="_blank" rel="noopener">
-                        <span class="code-pic" data-cell="4.4" data-top data-sketch data-frame><img src="girlhud.jpg" alt="GirlHud theme customizer"></span>
-                        <span class="project-name">GirlHud</span>
+                        <span class="code-pic" data-cell="5" data-top data-frame><img src="girlhud.jpg" alt="GirlHud theme customizer"></span>
+                        <span class="project-name ripple">GirlHud</span>
+                        <span class="project-at">girlhud.xyz &#8599;</span>
                     </a>
-                    <p class="project-text">A theme customizer for Claude Code, so your terminal looks like yours.</p>
-                </div>
+                    <p class="project-text lit">A theme customizer for Claude Code, so your terminal looks like yours.</p>
+                </article>
             </div>
         </section>
     </main>
@@ -64,9 +66,10 @@
     </footer>
 
     <script src="sky-extras.js?v=5"></script>
-    <script src="code-kit.js?v=1"></script>
-    <script src="code-pages.js?v=1"></script>
-    <script src="code-pictures.js?v=1"></script>
+    <script src="code-kit.js?v=2"></script>
+    <script src="code-pages.js?v=2"></script>
+    <script src="code-pictures.js?v=2"></script>
+    <script src="code-type.js?v=1"></script>
     <script src="site.js?v=1"></script>
 </body>
 </html>

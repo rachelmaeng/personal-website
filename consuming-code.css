@@ -76,7 +76,7 @@ body.cabin-page { background: #0A0F1E; }
 .monitor { padding: 54px 56px 128px; }
 .monitor-in { display: grid; grid-template-columns: 11rem 1fr; gap: 2rem; min-height: 300px; }
 .os-tabs { display: flex; flex-direction: column; gap: 0.1rem; }
-.os-tab { background: none; border: none; padding: 0.28rem 0; text-align: left; font-size: 0.875rem; color: var(--text-3); transition: color 0.2s ease; }
+.os-tab { background: none; border: none; padding: 0.28rem 0; text-align: left; font-size: 0.8rem; color: var(--text-3); transition: color 0.2s ease; }
 .os-tab:hover { color: #fff; }
 .os-tab.active { color: #A8F0CC; }
 .os-url { font-size: 0.8rem; color: rgba(168, 240, 204, 0.75); }
