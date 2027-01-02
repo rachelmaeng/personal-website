@@ -205,6 +205,8 @@
         const CW = 5.5, CH = 7;
         font(8);
         const a = -0.03 * W, b = (narrow ? 0.7 : 0.58) * W;
+        const hg = houseGeom(), hx0 = hg.cx - hg.w / 2 - 8, hx1 = hg.cx + hg.w + 10;
+        const underHouse = (x, y) => x > hx0 && x < hx1 && [hg.f, hg.s, hg.rf, hg.rs].some((p) => inPoly(p, x, y) || inPoly(p, x - 3, y) || inPoly(p, x + 3, y) || inPoly(p, x, y - 3));
         for (let x = Math.floor(a / CW) * CW; x < b; x += CW) {
             const top = islandTop(x), slope = (islandTop(x + 6) - islandTop(x - 6)) / 12;
             if (top < 2) continue;
@@ -215,6 +217,7 @@
                 let lv = depth < 0.12 ? 0.6 + facing * 0.4 : clamp(0.5 * facing + 0.3 - depth * 0.18, 0.18, 0.7);
                 const bm = inBeam(x, y, ang, 0.14);
                 lv = clamp(lv + bm * 0.35, 0, 1);
+                if (underHouse(x, y)) continue;
                 const rough = noise(x * 0.08, y * 0.12) > 0.66 ? 0.8 : 1;
                 put(glyph(lv * rough, `i${x | 0}|${y | 0}`, t), x + par, y, mix(150, 255, bm), mix(175, 215, bm), mix(220, 130, bm), 0.4 + lv * 0.6);
             }
@@ -249,17 +252,27 @@
         }
     }
 
-    function drawCottage(t, ang, par) {
+    function houseGeom() {
         const cx = LX() - W * 0.07;
-        const wFoot = narrow ? 44 : 62;
-        let lowest = Infinity; for (let k = -0.6; k <= 0.9; k += 0.1) lowest = Math.min(lowest, islandTop(cx + k * wFoot));
-        const gy = HZ - lowest + 3;
         const w = narrow ? 44 : 62, h = w * 0.55, dpt = w * 0.45, roof = w * 0.42;
-        // a little box seen from the front-right: front face, side face, two roof planes
+        let lowest = Infinity; for (let k = -0.6; k <= 0.9; k += 0.1) lowest = Math.min(lowest, islandTop(cx + k * w));
+        const gy = HZ - lowest + 3;
         const f = [[cx - w / 2, gy], [cx + w / 2, gy], [cx + w / 2, gy - h], [cx - w / 2, gy - h]];
         const s = [[cx + w / 2, gy], [cx + w / 2 + dpt * 0.6, gy - dpt * 0.35], [cx + w / 2 + dpt * 0.6, gy - h - dpt * 0.35], [cx + w / 2, gy - h]];
         const rf = [[cx - w / 2 - 4, gy - h], [cx + w / 2 + 4, gy - h], [cx + 4 + dpt * 0.3, gy - h - roof], [cx - 4, gy - h - roof]];
         const rs = [[cx + w / 2 + 4, gy - h], [cx + w / 2 + dpt * 0.6 + 4, gy - h - dpt * 0.35], [cx + 4 + dpt * 0.6, gy - h - roof - dpt * 0.2], [cx + 4 + dpt * 0.3, gy - h - roof]];
+        return { cx, gy, w, h, dpt, roof, f, s, rf, rs };
+    }
+    function inPoly(pts, x, y) {
+        let inside = false;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const [xi, yi] = pts[i], [xj, yj] = pts[j];
+            if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+        }
+        return inside;
+    }
+    function drawCottage(t, ang, par) {
+        const { cx, gy, w, h, dpt, roof, f, s, rf, rs } = houseGeom();
         font(7.5);
         const bm = inBeam(cx, gy - h, ang, 0.16);
         const tone = (lv) => [mix(160, 255, bm), mix(180, 220, bm), mix(225, 140, bm), 0.35 + lv * 0.6];
